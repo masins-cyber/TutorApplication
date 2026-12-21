@@ -1,0 +1,7 @@
+[
+  {"student_email":"maso10@gmail.com","tutor_email":"user@gmail.com","subject":"","day":"TUESDAY","time_slot":"10-12","price":"0.0","status":"accepted"},
+  {"student_email":"maso10@gmail.com","tutor_email":"user@gmail.com","subject":"","day":"MONDAY","time_slot":"16-17","price":"0.0","status":"rejected"},
+  {"student_email":"maso10@gmail.com","tutor_email":"user@gmail.com","subject":"maths","day":"MONDAY","time_slot":"10-12","price":"25.0","status":"accepted"},
+  {"student_email":"maso10@gmail.com","tutor_email":"matt1@gmail.com","subject":"physics","day":"TUESDAY","time_slot":"10-12","price":"45.0","status":"accepted"},
+  {"student_email":"maso10@gmail.com","tutor_email":"matt1@gmail.com","subject":"physics","day":"MONDAY","time_slot":"10-12","price":"45.0","status":"rejected"}
+]

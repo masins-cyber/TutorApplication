@@ -1,0 +1,8 @@
+[
+  {"subject":"maths","day":"TUESDAY","time_slot":"10-12","price":"27.0","tutor_email":"user@gmail.com","available":"false"},
+  {"subject":"geometry","day":"MONDAY","time_slot":"16-17","price":"30.0","tutor_email":"user@gmail.com","available":"true"},
+  {"subject":"maths","day":"MONDAY","time_slot":"10-12","price":"25.0","tutor_email":"user@gmail.com","available":"false"},
+  {"subject":"geometry","day":"TUESDAY","time_slot":"10-12","price":"40.0","tutor_email":"user@gmail.com","available":"true"},
+  {"subject":"physics","day":"TUESDAY","time_slot":"10-12","price":"45.0","tutor_email":"matt1@gmail.com","available":"false"},
+  {"subject":"physics","day":"MONDAY","time_slot":"10-12","price":"45.0","tutor_email":"matt1@gmail.com","available":"true"}
+]
