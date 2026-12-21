@@ -36,7 +36,11 @@ class UserTest {
         lessonBean.setTimeSlot("");
         lessonBean.setMaxPrice(0.0);
 
-        LessonsNotFoundException ex = assertThrows(LessonsNotFoundException.class, () -> bookingController.searchLessons(lessonBean), "The system should throw LessonsNotFoundException");
+        LessonsNotFoundException ex = assertThrows(
+                LessonsNotFoundException.class,
+                () -> bookingController.searchLessons(lessonBean),
+                "The system should throw LessonsNotFoundException"
+        );
 
         assertEquals("No available lessons match the search criteria entered.", ex.getMessage());
 
@@ -59,12 +63,23 @@ class UserTest {
             tutorBean.setSurname("Tutor");
             tutorBean.setRole("TUTOR");
             registrationController.register(tutorBean);
-        }
-        catch (EmailAlreadyInUseException e) {
+        } catch (EmailAlreadyInUseException e) {
             Print.errorPrint(e.getMessage());
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             Print.errorPrint("Setup Tutor warning: " + e.getMessage());
+        }
+
+        try {
+            UserBean studentBean = new UserBean();
+            studentBean.setEmail(studentEmail);
+            studentBean.setPassword("password123");
+            studentBean.setName("Marco");
+            studentBean.setSurname("Test");
+            studentBean.setRole("STUDENT");
+            studentBean.setStudentId("0123456");
+            registrationController.register(studentBean);
+        } catch (Exception e) {
+            Print.errorPrint("Setup Student warning: " + e.getMessage());
         }
 
         LessonBean lessonBean = new LessonBean();
@@ -88,18 +103,27 @@ class UserTest {
             try {
                 List<LessonBean> lessonsFound = bookingController.searchLessons(lessonBean);
                 assertFalse(lessonsFound.isEmpty(), "The lesson must be findable through filters.");
-                bookingBean.setId(lessonsFound.getFirst().getId());
+
+                LessonBean found = lessonsFound.getFirst();
+                bookingBean.setTutorEmail(found.getTutorEmail());
+                bookingBean.setDate(found.getDay());
+                bookingBean.setTime(found.getTimeSlot());
+                bookingBean.setSubject(found.getSubject());
             } catch (LessonsNotFoundException _) {
                 Print.errorPrint("Lessons not found.");
             }
-        }, "Failure to retrieve the inserted lesson ID mapping.");
+        }, "Failure to retrieve the inserted lesson natural key mapping.");
 
         assertDoesNotThrow(() -> {
-            int bookingId = bookingController.bookLesson(bookingBean);
-            assertNotEquals(-1, bookingId, "Your first reservation must generate a valid ID.");
+            boolean booked = bookingController.bookLesson(bookingBean);
+            assertTrue(booked, "Your first reservation must succeed and return true.");
         }, "The first booking on an available lesson should not raise exceptions.");
 
-        assertThrows(LessonAlreadyBookedException.class, () -> bookingController.bookLesson(bookingBean), "The controller must prevent a second booking by raising LessonAlreadyBookedException.");
+        assertThrows(
+                LessonAlreadyBookedException.class,
+                () -> bookingController.bookLesson(bookingBean),
+                "The controller must prevent a second booking by raising LessonAlreadyBookedException."
+        );
 
         Print.println("Duplicate Booking Test: OK (the controller successfully prevents double booking)");
     }

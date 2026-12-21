@@ -4,8 +4,8 @@ import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
 import tutorapplication.exception.LessonsNotFoundException;
 import tutorapplication.others.Print;
-import tutorapplication.pattern.AbstractState;
-import tutorapplication.pattern.StateMachineImpl;
+import tutorapplication.patternstate.AbstractState;
+import tutorapplication.patternstate.StateMachineImpl;
 
 import java.util.List;
 import java.util.Scanner;

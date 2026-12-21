@@ -26,7 +26,7 @@ public class StudentDAOJSON extends BaseUserDAOJSON<Student> implements StudentD
     @Override
     protected Student buildUserFromBlock(String block, String email, String password, String name, String surname, String role) {
         String studentId = extractJsonValue(block, "student_id");
-        return new Student(email, password, name, surname, role, studentId);
+        return new Student(email, password, name, surname, studentId);
     }
 
     @Override
@@ -40,7 +40,7 @@ public class StudentDAOJSON extends BaseUserDAOJSON<Student> implements StudentD
         return switch (fieldName) {
             case "name" -> user.getName();
             case "surname" -> user.getSurname();
-            case "role" -> user.getRole();
+            case "role" -> user.getRole().name();
             default -> "";
         };
     }
@@ -51,10 +51,20 @@ public class StudentDAOJSON extends BaseUserDAOJSON<Student> implements StudentD
     }
 
     @Override
+    public Student findStudentByEmail(String email) {
+        for (Student s : loadUsersFromFile()) {
+            if (s != null && s.getEmail().equalsIgnoreCase(email)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    @Override
     public void saveStudent(Student student) throws EmailAlreadyInUseException {
         if (student == null) return;
         String hashedPassword = PasswordHasher.hashPassword(student.getPassword());
-        Student studentToSave = new Student(student.getEmail(), hashedPassword, student.getName(), student.getSurname(), student.getRole(), student.getStudentId());
+        Student studentToSave = new Student(student.getEmail(), hashedPassword, student.getName(), student.getSurname(), student.getStudentId());
         save(student, studentToSave);
     }
 

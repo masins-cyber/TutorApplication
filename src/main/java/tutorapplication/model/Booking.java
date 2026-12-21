@@ -1,39 +1,46 @@
 package tutorapplication.model;
 
+import tutorapplication.enums.BookingStatus;
+
 public class Booking {
-    private int bookingId;
-    private int id;
-    private String studentEmail;
-    private String status;
+    private final Lesson lesson;
+    private final Student student;
+    private BookingStatus status;
 
-    public Booking(int id, String studentEmail) {
-        this.id = id;
-        this.studentEmail = studentEmail;
-        this.status = "booked";
-    }
-
-    public Booking(int bookingId, int id, String studentEmail, String status) {
-        this.bookingId = bookingId;
-        this.id = id;
-        this.studentEmail = studentEmail;
+    public Booking(Lesson lesson, Student student, BookingStatus status) {
+        this.lesson = lesson;
+        this.student = student;
         this.status = status;
     }
 
-    public int getBookingId() { return bookingId; }
-    public void setBookingId(int bookingId) { this.bookingId = bookingId; }
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getStudentEmail() {
-        return studentEmail;
+    public boolean accept() {
+        if (this.status != BookingStatus.BOOKED) {
+            return false;
+        }
+        this.status = BookingStatus.ACCEPTED;
+        return true;
     }
-    public void setStudentEmail(String studentEmail) {
-        this.studentEmail = studentEmail;
+
+    public boolean reject() {
+        if (this.status != BookingStatus.BOOKED) {
+            return false;
+        }
+        this.status = BookingStatus.REJECTED;
+        if (this.lesson != null) {
+            this.lesson.release();
+        }
+        return true;
     }
-    public String getStatus() {
-        return status;
+
+    public void cancel() {
+        this.status = BookingStatus.CANCELLED;
+        if (this.lesson != null) {
+            this.lesson.release();
+        }
     }
-    public void setStatus(String status) {
-        this.status = status;
-    }
+
+    public Lesson getLesson() { return lesson; }
+    public Student getStudent() { return student; }
+    public BookingStatus getStatus() { return status; }
 }
 

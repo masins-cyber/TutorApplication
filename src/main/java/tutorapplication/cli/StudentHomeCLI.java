@@ -1,9 +1,9 @@
 package tutorapplication.cli;
 
 import tutorapplication.others.Print;
-import tutorapplication.pattern.AbstractState;
-import tutorapplication.pattern.InitialState;
-import tutorapplication.pattern.StateMachineImpl;
+import tutorapplication.patternstate.AbstractState;
+import tutorapplication.patternstate.InitialState;
+import tutorapplication.patternstate.StateMachineImpl;
 
 public class StudentHomeCLI extends AbstractState {
 

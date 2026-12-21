@@ -5,8 +5,8 @@ import tutorapplication.controller.RegistrationController;
 import tutorapplication.exception.EmailAlreadyInUseException;
 import tutorapplication.exception.InvalidEmailException;
 import tutorapplication.others.Print;
-import tutorapplication.pattern.AbstractState;
-import tutorapplication.pattern.StateMachineImpl;
+import tutorapplication.patternstate.AbstractState;
+import tutorapplication.patternstate.StateMachineImpl;
 
 import java.util.Scanner;
 
@@ -31,8 +31,14 @@ public class RegistrationCLI extends AbstractState {
         String role = scanner.nextLine().trim().toUpperCase();
 
         if (email.isEmpty() || password.isEmpty() || name.isEmpty() || surname.isEmpty() || role.isEmpty()) {
-            Print.println("\n[ERROR] All fields are mandatory! Returning to main menu.");
-            goBack(context);
+            Print.println("\n[ERROR] All fields are mandatory!");
+            askRetryOrBack(scanner, context);
+            return;
+        }
+
+        if (!"STUDENT".equals(role) && !"TUTOR".equals(role)) {
+            Print.println("\n[ERROR] Invalid role! Must be STUDENT or TUTOR.");
+            askRetryOrBack(scanner, context);
             return;
         }
 
@@ -47,8 +53,8 @@ public class RegistrationCLI extends AbstractState {
             String studentId = scanner.nextLine().trim();
 
             if (studentId.isEmpty()) {
-                Print.println("\n[ERROR] Student ID is mandatory for STUDENT role! Returning to main menu.");
-                goBack(context);
+                Print.println("\n[ERROR] Student ID is mandatory for STUDENT role!");
+                askRetryOrBack(scanner, context);
                 return;
             }
             userBean.setStudentId(studentId);
@@ -62,16 +68,34 @@ public class RegistrationCLI extends AbstractState {
             if (success) {
                 Print.println("\nRegistration successful!");
                 Print.println("Now you can login.");
+                goBack(context);
+            } else {
+                Print.println("\nRegistration failed due to a persistence error.");
+                askRetryOrBack(scanner, context);
             }
-            else {
-                Print.println("\nRegistration failed due to a database error. Please try again.");
-            }
-
-            goBack(context);
+        } catch (InvalidEmailException | EmailAlreadyInUseException e) {
+            Print.println("\n[ERROR] " + e.getMessage());
+            askRetryOrBack(scanner, context);
         }
-        catch (InvalidEmailException | EmailAlreadyInUseException e) {
-            Print.println("\n" + e.getMessage());
-            Print.println("Please try again.");
+    }
+
+    private void askRetryOrBack(Scanner scanner, StateMachineImpl context) {
+        while (true) {
+            Print.println("\nWhat would you like to do?");
+            Print.println("1. Try registering again");
+            Print.println("2. Go back to Main Menu");
+            Print.print("Select: ");
+
+            String choice = scanner.nextLine().trim();
+
+            if ("1".equals(choice)) {
+                return;
+            } else if ("2".equals(choice)) {
+                goBack(context);
+                return;
+            } else {
+                Print.println("[ERROR] Invalid choice! Please enter 1 or 2.");
+            }
         }
     }
 

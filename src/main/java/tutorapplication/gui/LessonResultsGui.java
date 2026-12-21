@@ -23,8 +23,6 @@ public class LessonResultsGui {
     @FXML
     private TableView<LessonBean> lessonsTable;
     @FXML
-    private TableColumn<LessonBean, Integer> colId;
-    @FXML
     private TableColumn<LessonBean, String> colSubject;
     @FXML
     private TableColumn<LessonBean, String> colDay;
@@ -48,7 +46,6 @@ public class LessonResultsGui {
 
     @FXML
     public void initialize() {
-        colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colSubject.setCellValueFactory(new PropertyValueFactory<>("subject"));
         colDay.setCellValueFactory(new PropertyValueFactory<>("day"));
         colTime.setCellValueFactory(new PropertyValueFactory<>("timeSlot"));
@@ -61,13 +58,13 @@ public class LessonResultsGui {
             if (selected != null) {
                 bookLessonButton.setVisible(true);
                 bookLessonButton.setManaged(true);
-            }
-            else {
+            } else {
                 bookLessonButton.setVisible(false);
                 bookLessonButton.setManaged(false);
             }
         });
     }
+
     public void setLessonsData(List<LessonBean> lessons) {
         if (lessons != null) {
             lessonsTable.setItems(FXCollections.observableArrayList(lessons));
@@ -88,7 +85,7 @@ public class LessonResultsGui {
             Parent root = loader.load();
 
             ConfirmBookingGui confirmGui = loader.getController();
-            confirmGui.setBookingData(selectedLesson.getId(), this.studentEmail);
+            confirmGui.setBookingData(selectedLesson, this.studentEmail);
 
             Stage stage = (Stage) bookLessonButton.getScene().getWindow();
             stage.setScene(new Scene(root));
@@ -114,8 +111,7 @@ public class LessonResultsGui {
             stage.setScene(new Scene(root));
             stage.centerOnScreen();
             stage.show();
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             logger.log(Level.SEVERE, "Error returning to search filters", e);
             showAlert(Alert.AlertType.ERROR, SYSTEM_ERROR, "Unable to load search window.");
         }
@@ -136,8 +132,7 @@ public class LessonResultsGui {
             stage.show();
 
             logger.log(Level.INFO, "Successfully returned to student homepage for: {0}", this.studentEmail);
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             logger.log(Level.SEVERE, "Error returning to student home from results", e);
             showAlert(Alert.AlertType.ERROR, SYSTEM_ERROR, "Unable to load student home.");
         }

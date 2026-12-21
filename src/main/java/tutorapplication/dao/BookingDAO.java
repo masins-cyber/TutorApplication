@@ -6,17 +6,10 @@ import tutorapplication.model.Booking;
 import java.util.List;
 
 public interface BookingDAO {
-
-    int saveBooking(Booking booking) throws LessonAlreadyBookedException;
-
-    List<Booking> findAllBookingsByStudent(String studentEmail);
-
+    boolean saveBooking(Booking booking) throws LessonAlreadyBookedException;
     List<Booking> findPendingBookingsByTutor(String tutorEmail);
-
-    boolean updateBookingStatus(int bookingId, String newStatus);
-
-    boolean deleteBooking(int bookingId);
-
-    Booking findBookingById(int bookingId);
+    boolean updateBookingStatus(Booking booking, String newStatus);
+    List<Booking> findAllBookingsByStudent(String studentEmail);
+    boolean deleteBooking(Booking booking);
+    Booking findBooking(String studentEmail, String tutorEmail, String date, String timeSlot);
 }
-

@@ -1,4 +1,4 @@
-package tutorapplication.pattern;
+package tutorapplication.patternstate;
 
 public interface StateMachine {
     void goNext();

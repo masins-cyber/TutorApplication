@@ -5,8 +5,8 @@ import tutorapplication.bean.UserBean;
 import tutorapplication.controller.LoginController;
 import tutorapplication.exception.WrongCredentialsException;
 import tutorapplication.others.Print;
-import tutorapplication.pattern.AbstractState;
-import tutorapplication.pattern.StateMachineImpl;
+import tutorapplication.patternstate.AbstractState;
+import tutorapplication.patternstate.StateMachineImpl;
 
 import java.util.Scanner;
 

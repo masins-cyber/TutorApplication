@@ -1,15 +1,18 @@
 package tutorapplication.mysql;
 
 import tutorapplication.dao.TutorDAO;
+import tutorapplication.enums.Role;
 import tutorapplication.exception.EmailAlreadyInUseException;
 import tutorapplication.exception.WrongCredentialsException;
-import java.util.logging.Logger;
-import java.util.logging.Level;
 import tutorapplication.model.Tutor;
 import tutorapplication.others.PasswordHasher;
 import tutorapplication.others.QueryHelper;
 
-import java.sql.*;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class TutorDAOMYSQL implements TutorDAO {
 
@@ -18,13 +21,13 @@ public class TutorDAOMYSQL implements TutorDAO {
 
     @Override
     public Tutor findTutorByEmailAndPassword(String email, String password) throws WrongCredentialsException {
-        String query = "SELECT email, password, name, surname, role FROM users WHERE email = ? AND role = 'TUTOR'";
+        String query = "SELECT email, password, name, surname FROM users WHERE email = ? AND role = 'TUTOR'";
         try {
             Tutor tutor = QueryHelper.executeQuery(query, stmt -> stmt.setString(1, email), rs -> {
                         if (rs.next()) {
                             String hashedPasswordFromDB = rs.getString(COLUMN_PASSWORD);
                             if (PasswordHasher.checkPassword(password, hashedPasswordFromDB)) {
-                                return new Tutor(rs.getString("email"), rs.getString(COLUMN_PASSWORD), rs.getString("name"), rs.getString("surname"), rs.getString("role"));
+                                return new Tutor(rs.getString("email"), hashedPasswordFromDB, rs.getString("name"), rs.getString("surname"));
                             }
                         }
                         return null;
@@ -39,6 +42,24 @@ public class TutorDAOMYSQL implements TutorDAO {
         }
         catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error during tutor login authentication", e);
+            return null;
+        }
+    }
+
+    @Override
+    public Tutor findTutorByEmail(String email) {
+        String query = "SELECT email, password, name, surname FROM users WHERE email = ? AND role = 'TUTOR'";
+        try {
+            return QueryHelper.executeQuery(query, stmt -> stmt.setString(1, email), rs -> {
+                        if (rs.next()) {
+                            return new Tutor(rs.getString("email"), rs.getString(COLUMN_PASSWORD), rs.getString("name"), rs.getString("surname"));
+                        }
+                        return null;
+                    }
+            );
+        }
+        catch (SQLException e) {
+            logger.log(Level.SEVERE, "Database error during tutor lookup by email", e);
             return null;
         }
     }
@@ -61,7 +82,7 @@ public class TutorDAOMYSQL implements TutorDAO {
                         stmt.setString(2, encryptedPassword);
                         stmt.setString(3, tutor.getName());
                         stmt.setString(4, tutor.getSurname());
-                        stmt.setString(5, tutor.getRole());
+                        stmt.setString(5, Role.TUTOR.name());
                         stmt.setNull(6, Types.VARCHAR);
                     }
             );

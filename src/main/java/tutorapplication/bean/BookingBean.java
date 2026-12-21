@@ -1,8 +1,6 @@
 package tutorapplication.bean;
 
 public class BookingBean {
-    private int id;
-    private int bookingId;
     private String studentEmail;
     private String status;
     private String subject;
@@ -14,10 +12,6 @@ public class BookingBean {
         // Default constructor for framework initialization
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public int getBookingId() { return bookingId; }
-    public void setBookingId(int bookingId) { this.bookingId = bookingId; }
     public String getStudentEmail() { return studentEmail; }
     public void setStudentEmail(String studentEmail) { this.studentEmail = studentEmail; }
     public String getStatus() { return status; }

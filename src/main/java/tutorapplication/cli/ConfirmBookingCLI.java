@@ -5,21 +5,22 @@ import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
 import tutorapplication.exception.LessonAlreadyBookedException;
 import tutorapplication.others.Print;
-import tutorapplication.pattern.AbstractState;
-import tutorapplication.pattern.StateMachineImpl;
+import tutorapplication.patternstate.AbstractState;
+import tutorapplication.patternstate.StateMachineImpl;
 
+import java.util.List;
 import java.util.Scanner;
 
 public class ConfirmBookingCLI extends AbstractState {
-    private final int lessonId;
     private final BookingController controller;
     private final LessonBean lesson;
+    private final List<LessonBean> resultsList;
 
-    public ConfirmBookingCLI(int lessonId) {
+    public ConfirmBookingCLI(LessonBean lesson, List<LessonBean> resultsList) {
         super();
-        this.lessonId = lessonId;
         this.controller = new BookingController();
-        this.lesson = controller.getLessonDetails(lessonId);
+        this.lesson = lesson;
+        this.resultsList = resultsList;
     }
 
     @Override
@@ -37,31 +38,35 @@ public class ConfirmBookingCLI extends AbstractState {
 
         if (choice.equals("yes") || choice.equals("y")) {
             BookingBean bookingBean = new BookingBean();
-            bookingBean.setId(this.lessonId);
-
-            String studentEmail = context.getSessionUser().getEmail();
-            bookingBean.setStudentEmail(studentEmail);
+            bookingBean.setTutorEmail(this.lesson.getTutorEmail());
+            bookingBean.setDate(this.lesson.getDay());
+            bookingBean.setTime(this.lesson.getTimeSlot());
+            bookingBean.setStudentEmail(context.getSessionUser().getEmail());
 
             try {
-                int bookingId = controller.bookLesson(bookingBean);
+                boolean confirmed = controller.bookLesson(bookingBean);
 
-                if (bookingId != -1) {
+                if (confirmed) {
+                    if (this.resultsList != null) {
+                        this.resultsList.remove(this.lesson);
+                    }
                     Print.println("\n================================");
-                    Print.println("[RECEIPT] BOOKING CONFIRMED WITH ID: #" + bookingId);
+                    Print.println("[RECEIPT] BOOKING CONFIRMED!");
+                    Print.println("Lesson: " + lesson.getSubject() + " with " + lesson.getTutorEmail());
                     Print.println("Current booking status: 'booked'");
                     Print.println("================================");
-                }
-                else {
+                } else {
                     Print.println("\n[CRITICAL ERROR] Error saving the reservation in the database.");
                 }
-            }
-            catch (LessonAlreadyBookedException e) {
+            } catch (LessonAlreadyBookedException e) {
+                if (this.resultsList != null) {
+                    this.resultsList.remove(this.lesson);
+                }
                 Print.println("\n=================================================");
                 Print.println("[BOOKING FAILED] " + e.getMessage());
                 Print.println("=================================================");
             }
-        }
-        else {
+        } else {
             Print.println("\n[ADVICE] Reservation canceled by student.");
         }
         goBack(context);
@@ -72,7 +77,6 @@ public class ConfirmBookingCLI extends AbstractState {
         printHeader("Confirm Booking");
         Print.println("Here is the summary of the lesson you selected:");
         Print.println("-------------------------------------------------");
-        Print.println("Lesson Id : #" + lesson.getId());
         Print.println("Subject   : " + lesson.getSubject());
         Print.println("Tutor     : " + lesson.getTutorEmail());
         Print.println("Day       : " + lesson.getDay() + " | Time: " + lesson.getTimeSlot());
@@ -81,4 +85,3 @@ public class ConfirmBookingCLI extends AbstractState {
         Print.print("Do you want to definitively confirm your booking? (yes/no): ");
     }
 }
-

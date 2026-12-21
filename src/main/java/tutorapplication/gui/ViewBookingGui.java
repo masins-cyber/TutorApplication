@@ -10,11 +10,9 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import tutorapplication.bean.BookingBean;
-import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
 
 import java.io.IOException;
@@ -30,8 +28,6 @@ public class ViewBookingGui {
 
     @FXML
     private TableView<BookingBean> bookingsTable;
-    @FXML
-    private TableColumn<BookingBean, Integer> colBookingId;
     @FXML
     private TableColumn<BookingBean, String> colStatus;
     @FXML
@@ -54,14 +50,26 @@ public class ViewBookingGui {
         this.studentEmail = email;
         loadStudentBookings();
     }
+
     @FXML
     public void initialize() {
-        colBookingId.setCellValueFactory(new PropertyValueFactory<>("bookingId"));
         colStatus.setCellValueFactory(cellData -> new SimpleStringProperty(formatStatus(cellData.getValue().getStatus())));
-        colSubject.setCellValueFactory(cellData -> new SimpleStringProperty(getLessonField(cellData.getValue().getId(), "SUBJECT")));
-        colTutor.setCellValueFactory(cellData -> new SimpleStringProperty(getLessonField(cellData.getValue().getId(), "TUTOR")));
-        colDay.setCellValueFactory(cellData -> new SimpleStringProperty(getLessonField(cellData.getValue().getId(), "DAY")));
-        colTime.setCellValueFactory(cellData -> new SimpleStringProperty(getLessonField(cellData.getValue().getId(), "TIME")));
+        colSubject.setCellValueFactory(cellData -> {
+            String subject = cellData.getValue().getSubject();
+            return new SimpleStringProperty(subject != null ? subject.toUpperCase() : "N/A");
+        });
+        colTutor.setCellValueFactory(cellData -> {
+            String tutor = cellData.getValue().getTutorEmail();
+            return new SimpleStringProperty(tutor != null ? tutor : "N/A");
+        });
+        colDay.setCellValueFactory(cellData -> {
+            String day = cellData.getValue().getDate();
+            return new SimpleStringProperty(day != null ? day.toUpperCase() : "N/A");
+        });
+        colTime.setCellValueFactory(cellData -> {
+            String time = cellData.getValue().getTime();
+            return new SimpleStringProperty(time != null ? time : "N/A");
+        });
 
         bookingsTable.getSelectionModel().selectedItemProperty().addListener(observable -> {
             logger.log(Level.FINE, "Selection track altered: {0}", observable);
@@ -77,26 +85,16 @@ public class ViewBookingGui {
     }
 
     private String formatStatus(String rawStatus) {
-        if (rawStatus.equalsIgnoreCase("accepted"))
+        if (rawStatus == null) {
+            return "BOOKED";
+        }
+        if (rawStatus.equalsIgnoreCase("accepted")) {
             return "ACCEPTED";
-        if (rawStatus.equalsIgnoreCase("rejected"))
+        }
+        if (rawStatus.equalsIgnoreCase("rejected")) {
             return "REJECTED";
-
+        }
         return "BOOKED";
-    }
-
-    private String getLessonField(int lessonId, String fieldType) {
-        LessonBean l = bookingController.getLessonDetails(lessonId);
-        if (l == null)
-            return "N/A";
-
-        return switch (fieldType) {
-            case "SUBJECT" -> l.getSubject().toUpperCase();
-            case "TUTOR" -> l.getTutorEmail();
-            case "DAY" -> l.getDay().toUpperCase();
-            case "TIME" -> l.getTimeSlot();
-            default -> "N/A";
-        };
     }
 
     private void loadStudentBookings() {
@@ -107,8 +105,9 @@ public class ViewBookingGui {
     @FXML
     void cancelBooking() {
         BookingBean selectedBooking = bookingsTable.getSelectionModel().getSelectedItem();
-        if (selectedBooking == null)
+        if (selectedBooking == null) {
             return;
+        }
 
         if (selectedBooking.getStatus().equalsIgnoreCase("rejected")) {
             showAlert("Error",
@@ -129,8 +128,7 @@ public class ViewBookingGui {
             stage.setScene(new Scene(root));
             stage.centerOnScreen();
             stage.show();
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             logger.log(Level.SEVERE, "Error moving to cancel booking workspace", e);
             showAlert("System Error", "Unable to open cancellation layout.");
         }
@@ -150,8 +148,7 @@ public class ViewBookingGui {
             stage.setScene(new Scene(root));
             stage.centerOnScreen();
             stage.show();
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             logger.log(Level.SEVERE, "Error returning to student dashboard", e);
         }
     }

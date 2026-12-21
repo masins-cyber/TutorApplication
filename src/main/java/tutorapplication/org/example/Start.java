@@ -6,7 +6,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import tutorapplication.others.Config;
-import tutorapplication.pattern.StateMachineImpl;
+import tutorapplication.patternstate.StateMachineImpl;
 import tutorapplication.others.Print;
 
 import java.util.Scanner;

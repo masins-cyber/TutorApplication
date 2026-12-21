@@ -30,11 +30,6 @@
             <VBox spacing="8.0" style="-fx-background-color: white; -fx-padding: 15px; -fx-background-radius: 6px; -fx-border-color: #D1D5DB; -fx-border-radius: 6px;">
 
                 <HBox spacing="5.0">
-                    <Label style="-fx-font-weight: bold; -fx-text-fill: black;" text="Reservation ID:"/>
-                    <Label fx:id="bookingIdLabel" style="-fx-text-fill: black;" text="#0"/>
-                </HBox>
-
-                <HBox spacing="5.0">
                     <Label style="-fx-font-weight: bold; -fx-font-fill: blue;" text="Subject:"/>
                     <Label fx:id="subjectLabel" style="-fx-text-fill: black;" text="N/A"/>
                 </HBox>
@@ -72,4 +67,3 @@
         </VBox>
     </AnchorPane>
 </AnchorPane>
-

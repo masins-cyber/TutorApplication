@@ -2,8 +2,8 @@ package tutorapplication.cli;
 
 import tutorapplication.bean.LessonBean;
 import tutorapplication.others.Print;
-import tutorapplication.pattern.AbstractState;
-import tutorapplication.pattern.StateMachineImpl;
+import tutorapplication.patternstate.AbstractState;
+import tutorapplication.patternstate.StateMachineImpl;
 
 import java.util.List;
 import java.util.Scanner;
@@ -18,21 +18,30 @@ public class LessonResultsCLI extends AbstractState {
 
     @Override
     public void action(StateMachineImpl context) {
+        Scanner scanner = new Scanner(System.in);
+
+        if (lessonList.isEmpty()) {
+            handleNoLessonsLeft(context, scanner);
+            return;
+        }
+
         display();
 
-        Scanner scanner = new Scanner(System.in);
         String input = scanner.nextLine().trim();
 
         switch (input) {
             case "1":
-                Print.print("Insert the lesson ID that you want to book: ");
+                Print.print("Select the number of the lesson you want to book (1-" + lessonList.size() + "): ");
                 try {
-                    int id = Integer.parseInt(scanner.nextLine().trim());
-                    Print.println("Getting lesson with ID " + id);
-                    goNext(context, new ConfirmBookingCLI(id));
-                }
-                catch (NumberFormatException _) {
-                    Print.println("\n[ERROR] Insert a valid Id number!");
+                    int choice = Integer.parseInt(scanner.nextLine().trim());
+                    if (choice < 1 || choice > lessonList.size()) {
+                        Print.println("\n[ERROR] Selection out of range!");
+                        return;
+                    }
+                    LessonBean selectedLesson = lessonList.get(choice - 1);
+                    goNext(context, new ConfirmBookingCLI(selectedLesson, lessonList));
+                } catch (NumberFormatException _) {
+                    Print.println("\n[ERROR] Insert a valid number!");
                 }
                 break;
             case "2":
@@ -50,14 +59,36 @@ public class LessonResultsCLI extends AbstractState {
         }
     }
 
+    private void handleNoLessonsLeft(StateMachineImpl context, Scanner scanner) {
+        Print.println("\nYou have no more lessons left in the current search results.");
+        Print.println("1) Search for a new lesson");
+        Print.println("Press ENTER to return to Student Home.");
+        Print.print("Select an option: ");
+
+        String choice = scanner.nextLine().trim();
+        if ("1".equals(choice)) {
+            Print.println("Going back to the searching page!");
+            goBack(context);
+        } else {
+            Print.println("Returning to Student Home...");
+            goBack(context);
+            goBack(context);
+        }
+    }
+
     @Override
     public void display() {
         printHeader("Search Results");
-        for (LessonBean l : lessonList) {
-            Print.println("ID: " + l.getId() + " | Subject: " + l.getSubject() + " | Day: " + l.getDay() + " | Time: " + l.getTimeSlot() + " | Price: " + l.getMaxPrice() + "€" + " | Tutor: " + l.getTutorEmail());
+        for (int i = 0; i < lessonList.size(); i++) {
+            LessonBean l = lessonList.get(i);
+            Print.println("[" + (i + 1) + "] Subject: " + l.getSubject()
+                    + " | Day: " + l.getDay()
+                    + " | Time: " + l.getTimeSlot()
+                    + " | Price: " + l.getMaxPrice() + "€"
+                    + " | Tutor: " + l.getTutorEmail());
         }
         Print.println("\nOPTIONS:");
-        Print.println("1) Book a lesson through the ID.");
+        Print.println("1) Book a lesson.");
         Print.println("2) Search for a new lesson.");
         Print.println("3) Go to the student page.");
         Print.print("Select an option: ");

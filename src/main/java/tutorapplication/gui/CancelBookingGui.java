@@ -9,7 +9,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 import tutorapplication.bean.BookingBean;
-import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
 
 import java.io.IOException;
@@ -23,8 +22,6 @@ public class CancelBookingGui {
     private BookingBean targetBooking;
     private final BookingController bookingController = new BookingController();
 
-    @FXML
-    private Label bookingIdLabel;
     @FXML
     private Label subjectLabel;
     @FXML
@@ -43,15 +40,18 @@ public class CancelBookingGui {
         this.targetBooking = booking;
 
         if (this.targetBooking != null) {
-            bookingIdLabel.setText("#" + targetBooking.getBookingId());
             statusLabel.setText("[" + targetBooking.getStatus().toUpperCase() + "]");
-
-            LessonBean l = bookingController.getLessonDetails(targetBooking.getId());
-            if (l != null) {
-                subjectLabel.setText(l.getSubject().toUpperCase());
-                tutorLabel.setText(l.getTutorEmail());
-                dayLabel.setText(l.getDay().toUpperCase());
-                timeLabel.setText(l.getTimeSlot());
+            if (targetBooking.getSubject() != null) {
+                subjectLabel.setText(targetBooking.getSubject().toUpperCase());
+            }
+            if (targetBooking.getTutorEmail() != null) {
+                tutorLabel.setText(targetBooking.getTutorEmail());
+            }
+            if (targetBooking.getDate() != null) {
+                dayLabel.setText(targetBooking.getDate().toUpperCase());
+            }
+            if (targetBooking.getTime() != null) {
+                timeLabel.setText(targetBooking.getTime());
             }
         }
     }
@@ -61,15 +61,15 @@ public class CancelBookingGui {
         if (targetBooking == null)
             return;
 
-        boolean success = bookingController.cancelStudentBooking(targetBooking.getBookingId(), targetBooking.getId());
+        boolean success = bookingController.cancelStudentBooking(targetBooking);
 
         if (success) {
-            logger.log(Level.INFO, "Booking #{0} successfully canceled by student.", targetBooking.getBookingId());
+            logger.log(Level.INFO, "Booking for {0} on {1} successfully canceled by student.",
+                    new Object[]{targetBooking.getSubject(), targetBooking.getDate()});
             showAlert(Alert.AlertType.INFORMATION, "Success", "Booking canceled successfully!\nThe lesson is available again!");
             returnToViewBookings();
-        }
-        else {
-            logger.log(Level.SEVERE, "Technical error while updating the database for booking: {0}", targetBooking.getBookingId());
+        } else {
+            logger.log(Level.SEVERE, "Technical error while updating the database for booking cancellation.");
             showAlert(Alert.AlertType.ERROR, "Error", "Technical error while updating the database.");
         }
     }
@@ -92,8 +92,7 @@ public class CancelBookingGui {
             stage.setScene(new Scene(root));
             stage.centerOnScreen();
             stage.show();
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             logger.log(Level.SEVERE, "Error returning to viewbooking.fxml board", e);
             showAlert(Alert.AlertType.ERROR, "System Error", "Unable to redirect to bookings board.");
         }

@@ -1,70 +1,63 @@
 package tutorapplication.model;
 
 public class Lesson {
-    private int id;
-    private String subject;
-    private String date;
-    private String time;
-    private double price;
-    private String tutorEmail;
+    private final String subject;
+    private final String date;
+    private final String time;
+    private final double price;
+    private final Tutor tutor;
     private boolean isAvailable;
 
-    public Lesson(String subject, String date, String time, double price, String tutorEmail) {
+    public Lesson(String subject, String date, String time, double price, Tutor tutor) {
+        this(subject, date, time, price, tutor, true);
+    }
+
+    public Lesson(String subject, String date, String time, double price, Tutor tutor, boolean isAvailable) {
         this.subject = subject;
         this.date = date;
         this.time = time;
         this.price = price;
-        this.tutorEmail = tutorEmail;
+        this.tutor = tutor;
+        this.isAvailable = isAvailable;
+    }
+
+    public boolean book() {
+        if (!this.isAvailable) {
+            return false;
+        }
+        this.isAvailable = false;
+        return true;
+    }
+
+    public void release() {
         this.isAvailable = true;
     }
 
-    public Lesson(int id, String subject, String day, String time, double price, String tutorEmail, boolean isAvailable) {
-        this.id = id;
-        this.subject = subject;
-        this.date = day;
-        this.time = time;
-        this.price = price;
-        this.tutorEmail = tutorEmail;
-        this.isAvailable = isAvailable;
+    public boolean isTaughtBy(Tutor tutor) {
+        return this.tutor != null && tutor != null && this.tutor.getEmail().equalsIgnoreCase(tutor.getEmail());
     }
 
     public String getSubject() {
         return subject;
     }
-    public void setSubject(String subject) {
-        this.subject = subject;
-    }
+
     public String getDate() {
         return date;
     }
-    public void setDate(String date) {
-        this.date = date;
-    }
+
     public String getTime() {
         return time;
     }
-    public void setTime(String time) {
-        this.time = time;
-    }
+
     public double getPrice() {
         return price;
     }
-    public void setPrice(double price) {
-        this.price = price;
+
+    public Tutor getTutor() {
+        return tutor;
     }
-    public String getTutorEmail() {
-        return tutorEmail;
-    }
-    public void setTutorEmail(String tutorEmail) {
-        this.tutorEmail = tutorEmail;
-    }
+
     public boolean isAvailable() {
         return isAvailable;
     }
-    public void setAvailable(boolean available) {
-        isAvailable = available;
-    }
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
 }
-

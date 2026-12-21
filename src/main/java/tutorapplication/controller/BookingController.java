@@ -2,13 +2,20 @@ package tutorapplication.controller;
 
 import tutorapplication.bean.BookingBean;
 import tutorapplication.bean.LessonBean;
-import tutorapplication.dao.*;
+import tutorapplication.dao.BookingDAO;
+import tutorapplication.dao.LessonDAO;
+import tutorapplication.dao.StudentDAO;
+import tutorapplication.dao.TutorDAO;
 import tutorapplication.exception.LessonAlreadyBookedException;
 import tutorapplication.exception.LessonAlreadyInsertedException;
 import tutorapplication.exception.LessonsNotFoundException;
+import tutorapplication.mapper.BookingMapper;
+import tutorapplication.mapper.LessonMapper;
 import tutorapplication.model.Booking;
 import tutorapplication.model.Lesson;
-import tutorapplication.others.FactoryDAO;
+import tutorapplication.model.Student;
+import tutorapplication.model.Tutor;
+import tutorapplication.factories.FactoryDAO;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,9 +34,12 @@ public class BookingController {
     }
 
     public void addLesson(LessonBean lessonBean, String tutorEmail) throws LessonAlreadyInsertedException {
-        Lesson lesson = new Lesson(lessonBean.getSubject(), lessonBean.getDay(), lessonBean.getTimeSlot(), lessonBean.getMaxPrice(), tutorEmail);
-        lesson.setAvailable(true);
+        Tutor tutor = tutorDAO.findTutorByEmail(tutorEmail);
+        if (tutor == null) {
+            throw new LessonAlreadyInsertedException(tutorEmail);
+        }
 
+        Lesson lesson = LessonMapper.toModel(lessonBean, tutor);
         lessonDAO.saveLesson(lesson);
     }
 
@@ -42,63 +52,74 @@ public class BookingController {
 
         List<LessonBean> beanList = new ArrayList<>();
         for (Lesson l : lessons) {
-            beanList.add(mapToLessonBean(l));
+            beanList.add(LessonMapper.toBean(l));
         }
         return beanList;
     }
 
-    public LessonBean getLessonDetails(int id) {
-        Lesson lesson = lessonDAO.findLessonById(id);
-        if (lesson != null) {
-            return mapToLessonBean(lesson);
-        }
-        return null;
+    public LessonBean getLessonDetails(String tutorEmail, String date, String timeSlot) {
+        Lesson lesson = lessonDAO.findLesson(tutorEmail, date, timeSlot);
+        return LessonMapper.toBean(lesson);
     }
 
-    public int bookLesson(BookingBean bookingBean) throws LessonAlreadyBookedException {
-        Lesson lesson = lessonDAO.findLessonById(bookingBean.getId());
-        if (lesson == null || !lesson.isAvailable()) {
-            throw new LessonAlreadyBookedException(bookingBean.getId());
+    public boolean bookLesson(BookingBean bookingBean) throws LessonAlreadyBookedException {
+        Lesson lesson = lessonDAO.findLesson(bookingBean.getTutorEmail(), bookingBean.getDate(), bookingBean.getTime());
+        if (lesson == null || !lesson.book()) {
+            throw new LessonAlreadyBookedException(bookingBean.getTutorEmail());
         }
 
-        Booking booking = new Booking(bookingBean.getId(), bookingBean.getStudentEmail());
-        int generatedBookingId = bookingDAO.saveBooking(booking);
-
-        if (generatedBookingId != -1) {
-            lessonDAO.updateLessonStatus(lesson, false);
-            return generatedBookingId;
+        Student student = studentDAO.findStudentByEmail(bookingBean.getStudentEmail());
+        if (student == null) {
+            return false;
         }
-        return -1;
+
+        Booking booking = BookingMapper.toModel(lesson, student);
+        if (booking == null) {
+            return false;
+        }
+
+        boolean saved = bookingDAO.saveBooking(booking);
+        if (saved) {
+            lessonDAO.updateLessonStatus(lesson, lesson.isAvailable());
+            return true;
+        }
+        return false;
     }
 
     public List<BookingBean> getPendingBookings(String tutorEmail) {
         List<Booking> bookings = bookingDAO.findPendingBookingsByTutor(tutorEmail);
         List<BookingBean> beanList = new ArrayList<>();
         for (Booking b : bookings) {
-            Lesson l = lessonDAO.findLessonById(b.getId());
-            beanList.add(mapToBookingBean(b, l));
+            beanList.add(BookingMapper.toBean(b));
         }
         return beanList;
     }
 
-    public boolean processTutorDecision(int bookingId, int lessonId, String decision) {
-        Booking booking = bookingDAO.findBookingById(bookingId);
-        if (booking == null) {
+    public boolean processTutorDecision(BookingBean bookingBean, String decision) {
+        Booking booking = bookingDAO.findBooking(bookingBean.getStudentEmail(), bookingBean.getTutorEmail(), bookingBean.getDate(), bookingBean.getTime());
+        if (booking == null || booking.getLesson() == null) {
             return false;
         }
 
-        Lesson lesson = lessonDAO.findLessonById(lessonId);
-        if (lesson != null && tutorDAO.existsByEmail(lesson.getTutorEmail())) {
-            if (decision.equalsIgnoreCase("accept")) {
-                return bookingDAO.updateBookingStatus(bookingId, "accepted");
+        Tutor tutor = booking.getLesson().getTutor();
+        if (tutor == null || !tutorDAO.existsByEmail(tutor.getEmail())) {
+            return false;
+        }
+
+        if (decision.equalsIgnoreCase("accept")) {
+            if (tutor.evaluateBooking(booking, true)) {
+                return bookingDAO.updateBookingStatus(booking, booking.getStatus().name().toLowerCase());
             }
-            else if (decision.equalsIgnoreCase("reject")) {
-                boolean bookingUpdated = bookingDAO.updateBookingStatus(bookingId, "rejected");
+            return false;
+        } else if (decision.equalsIgnoreCase("reject")) {
+            if (tutor.evaluateBooking(booking, false)) {
+                boolean bookingUpdated = bookingDAO.updateBookingStatus(booking, booking.getStatus().name().toLowerCase());
                 if (bookingUpdated) {
-                    lessonDAO.updateLessonStatus(lesson, true);
-                    return studentDAO.existsByEmail(booking.getStudentEmail());
+                    lessonDAO.updateLessonStatus(booking.getLesson(), booking.getLesson().isAvailable());
+                    return studentDAO.existsByEmail(booking.getStudent().getEmail());
                 }
             }
+            return false;
         }
         return false;
     }
@@ -107,48 +128,24 @@ public class BookingController {
         List<Booking> bookings = bookingDAO.findAllBookingsByStudent(studentEmail);
         List<BookingBean> beanList = new ArrayList<>();
         for (Booking b : bookings) {
-            Lesson l = lessonDAO.findLessonById(b.getId());
-            beanList.add(mapToBookingBean(b, l));
+            beanList.add(BookingMapper.toBean(b));
         }
         return beanList;
     }
 
-    public boolean cancelStudentBooking(int bookingId, int lessonId) {
-        Lesson lesson = lessonDAO.findLessonById(lessonId);
-        boolean bookingDeleted = bookingDAO.deleteBooking(bookingId);
+    public boolean cancelStudentBooking(BookingBean bookingBean) {
+        Booking booking = bookingDAO.findBooking(bookingBean.getStudentEmail(), bookingBean.getTutorEmail(), bookingBean.getDate(), bookingBean.getTime());
+        if (booking == null) {
+            return false;
+        }
 
-        if (bookingDeleted && lesson != null) {
-            lessonDAO.updateLessonStatus(lesson, true);
+        booking.cancel();
+        boolean bookingDeleted = bookingDAO.deleteBooking(booking);
+
+        if (bookingDeleted && booking.getLesson() != null) {
+            lessonDAO.updateLessonStatus(booking.getLesson(), booking.getLesson().isAvailable());
             return true;
         }
         return false;
     }
-
-    private LessonBean mapToLessonBean(Lesson l) {
-        LessonBean bean = new LessonBean();
-        bean.setId(l.getId());
-        bean.setSubject(l.getSubject());
-        bean.setDay(l.getDate());
-        bean.setTimeSlot(l.getTime());
-        bean.setMaxPrice(l.getPrice());
-        bean.setTutorEmail(l.getTutorEmail());
-        bean.setAvailable(l.isAvailable());
-        return bean;
-    }
-
-    private BookingBean mapToBookingBean(Booking b, Lesson l) {
-        BookingBean bean = new BookingBean();
-        bean.setBookingId(b.getBookingId());
-        bean.setId(b.getId());
-        bean.setStudentEmail(b.getStudentEmail());
-        bean.setStatus(b.getStatus());
-        if (l != null) {
-            bean.setSubject(l.getSubject());
-            bean.setTutorEmail(l.getTutorEmail());
-            bean.setDate(l.getDate());
-            bean.setTime(l.getTime());
-        }
-        return bean;
-    }
 }
-

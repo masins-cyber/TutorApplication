@@ -14,7 +14,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import tutorapplication.bean.BookingBean;
-import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
 
 import java.io.IOException;
@@ -30,8 +29,6 @@ public class ConfirmBookingTutorGui {
 
     @FXML
     private TableView<BookingBean> requestsTable;
-    @FXML
-    private TableColumn<BookingBean, Integer> colBookingId;
     @FXML
     private TableColumn<BookingBean, String> colStudent;
     @FXML
@@ -54,45 +51,26 @@ public class ConfirmBookingTutorGui {
 
     @FXML
     public void initialize() {
-        colBookingId.setCellValueFactory(new PropertyValueFactory<>("bookingId"));
         colStatus.setCellValueFactory(new PropertyValueFactory<>("status"));
 
         colStudent.setCellValueFactory(cellData -> {
             String email = cellData.getValue().getStudentEmail();
-            if (email == null || email.isBlank()) {
-                return new javafx.beans.property.SimpleStringProperty("N/A");
-            }
-            return new javafx.beans.property.SimpleStringProperty(email);
+            return new SimpleStringProperty((email == null || email.isBlank()) ? "N/A" : email);
         });
 
         colSubject.setCellValueFactory(cellData -> {
-            int lessonId = cellData.getValue().getId();
-            LessonBean l = bookingController.getLessonDetails(lessonId);
-            if (l != null) {
-                return new SimpleStringProperty(l.getSubject().toUpperCase());
-            } else {
-                return new SimpleStringProperty("N/A");
-            }
+            String subject = cellData.getValue().getSubject();
+            return new SimpleStringProperty(subject != null ? subject.toUpperCase() : "N/A");
         });
 
         colDay.setCellValueFactory(cellData -> {
-            int lessonId = cellData.getValue().getId();
-            LessonBean l = bookingController.getLessonDetails(lessonId);
-            if (l != null) {
-                return new SimpleStringProperty(l.getDay().toUpperCase());
-            } else {
-                return new SimpleStringProperty("N/A");
-            }
+            String day = cellData.getValue().getDate();
+            return new SimpleStringProperty(day != null ? day.toUpperCase() : "N/A");
         });
 
         colTime.setCellValueFactory(cellData -> {
-            int lessonId = cellData.getValue().getId();
-            LessonBean l = bookingController.getLessonDetails(lessonId);
-            if (l != null) {
-                return new SimpleStringProperty(l.getTimeSlot());
-            } else {
-                return new SimpleStringProperty("N/A");
-            }
+            String time = cellData.getValue().getTime();
+            return new SimpleStringProperty(time != null ? time : "N/A");
         });
 
         requestsTable.getSelectionModel().selectedItemProperty().addListener(observable -> {
@@ -129,16 +107,10 @@ public class ConfirmBookingTutorGui {
         if (selectedBooking == null)
             return;
 
-        boolean success = bookingController.processTutorDecision(selectedBooking.getBookingId(), selectedBooking.getId(), decision);
+        boolean success = bookingController.processTutorDecision(selectedBooking, decision);
 
         if (success) {
-            String finalState;
-            if (decision.equals("accept")) {
-                finalState = "accepted";
-            } else {
-                finalState = "rejected";
-            }
-
+            String finalState = decision.equals("accept") ? "accepted" : "rejected";
             String infoMessage = "Decision recorded! Status changed to: '" + finalState + "'";
             if (decision.equals("reject")) {
                 infoMessage += "\nThe lesson is available again for other students.";
@@ -146,8 +118,7 @@ public class ConfirmBookingTutorGui {
 
             showAlert(Alert.AlertType.INFORMATION, "Success", infoMessage);
             loadPendingBookings();
-        }
-        else {
+        } else {
             showAlert(Alert.AlertType.ERROR, "Error", "Error updating database.");
         }
     }

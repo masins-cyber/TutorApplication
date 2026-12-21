@@ -5,9 +5,11 @@ import tutorapplication.dao.StudentDAO;
 import tutorapplication.dao.TutorDAO;
 import tutorapplication.exception.EmailAlreadyInUseException;
 import tutorapplication.exception.InvalidEmailException;
+import tutorapplication.mapper.UserMapper;
+import tutorapplication.enums.Role;
 import tutorapplication.model.Student;
 import tutorapplication.model.Tutor;
-import tutorapplication.others.FactoryDAO;
+import tutorapplication.factories.FactoryDAO;
 
 public class RegistrationController {
 
@@ -20,24 +22,33 @@ public class RegistrationController {
     }
 
     public boolean register(UserBean userBean) throws EmailAlreadyInUseException, InvalidEmailException {
-
-        if (userBean.getEmail() == null || !userBean.getEmail().contains("@") || !userBean.getEmail().contains(".")) {
-            throw new InvalidEmailException(userBean.getEmail());
+        String email = userBean.getEmail();
+        if (email == null || !email.contains("@") || !email.contains(".")) {
+            throw new InvalidEmailException(email);
         }
 
-        if (studentDAO.existsByEmail(userBean.getEmail()) || tutorDAO.existsByEmail(userBean.getEmail())) {
-            throw new EmailAlreadyInUseException(userBean.getEmail());
+        if (studentDAO.existsByEmail(email) || tutorDAO.existsByEmail(email)) {
+            throw new EmailAlreadyInUseException(email);
         }
 
-        if ("STUDENT".equalsIgnoreCase(userBean.getRole())) {
-            Student newStudent = new Student(userBean.getEmail(), userBean.getPassword(), userBean.getName(), userBean.getSurname(), userBean.getRole(), userBean.getStudentId());
+        if (userBean.getRole() == null) {
+            return false;
+        }
+
+        Role role;
+        try {
+            role = Role.valueOf(userBean.getRole().trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+
+        if (role == Role.STUDENT) {
+            Student newStudent = UserMapper.toStudentModel(userBean);
             studentDAO.saveStudent(newStudent);
-        }
-        else {
-            Tutor newTutor = new Tutor(userBean.getEmail(), userBean.getPassword(), userBean.getName(), userBean.getSurname(), userBean.getRole());
+        } else {
+            Tutor newTutor = UserMapper.toTutorModel(userBean);
             tutorDAO.saveTutor(newTutor);
         }
         return true;
     }
 }
-

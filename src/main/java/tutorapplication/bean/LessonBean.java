@@ -1,7 +1,6 @@
 package tutorapplication.bean;
 
 public class LessonBean {
-    private int id;
     private String subject;
     private String day;
     private String timeSlot;
@@ -13,8 +12,6 @@ public class LessonBean {
         // Default constructor for framework initialization
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
     public String getSubject() { return subject; }
     public void setSubject(String subject) { this.subject = subject; }
     public String getDay() { return day; }

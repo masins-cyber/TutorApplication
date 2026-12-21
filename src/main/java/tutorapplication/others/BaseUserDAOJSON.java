@@ -3,10 +3,12 @@ package tutorapplication.others;
 import tutorapplication.exception.EmailAlreadyInUseException;
 import tutorapplication.exception.WrongCredentialsException;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -31,40 +33,47 @@ public abstract class BaseUserDAOJSON<T> {
 
     protected List<T> loadUsersFromFile() {
         List<T> users = new ArrayList<>();
-        Path path = Paths.get(filePath);
+        File file = new File(filePath);
 
-        if (!Files.exists(path)) {
+        if (!file.exists()) {
             return users;
         }
 
-        try {
-            String content = Files.readString(path).trim();
-            if (content.isEmpty() || content.equals("[]")) {
-                return users;
-            }
-            content = content.substring(1, content.length() - 1).trim();
-            String[] userBlocks = content.split("},");
-
-            for (String userBlock : userBlocks) {
-                String block = userBlock.trim();
-                if (!block.endsWith("}")) {
-                    block = block + "}";
-                }
-                String email = extractJsonValue(block, "email");
-                String password = extractJsonValue(block, "password");
-                String name = extractJsonValue(block, "name");
-                String surname = extractJsonValue(block, "surname");
-                String role = extractJsonValue(block, "role");
-
-                if (email != null && roleFilter.equalsIgnoreCase(role)) {
-                    T user = buildUserFromBlock(block, email, password, name, surname, role);
-                    if (user != null) {
-                        users.add(user);
-                    }
-                }
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader in = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = in.readLine()) != null) {
+                sb.append(line).append("\n");
             }
         } catch (IOException e) {
             logger.log(Level.SEVERE, "JSON Parsing Engine: Unable to read from local data file storage", e);
+            return users;
+        }
+
+        String content = sb.toString().trim();
+        if (content.isEmpty() || content.equals("[]")) {
+            return users;
+        }
+        content = content.substring(1, content.length() - 1).trim();
+        String[] userBlocks = content.split("},");
+
+        for (String userBlock : userBlocks) {
+            String block = userBlock.trim();
+            if (!block.endsWith("}")) {
+                block = block + "}";
+            }
+            String email = extractJsonValue(block, "email");
+            String password = extractJsonValue(block, "password");
+            String name = extractJsonValue(block, "name");
+            String surname = extractJsonValue(block, "surname");
+            String role = extractJsonValue(block, "role");
+
+            if (email != null && roleFilter.equalsIgnoreCase(role)) {
+                T user = buildUserFromBlock(block, email, password, name, surname, role);
+                if (user != null) {
+                    users.add(user);
+                }
+            }
         }
         return users;
     }
@@ -94,8 +103,15 @@ public abstract class BaseUserDAOJSON<T> {
             }
         }
         jsonBuilder.append("]");
-        try {
-            Files.writeString(Paths.get(filePath), jsonBuilder.toString());
+
+        File file = new File(filePath);
+        File parentDir = file.getParentFile();
+        if (parentDir != null && !parentDir.exists() && !parentDir.mkdirs()) {
+            logger.log(Level.SEVERE, "Unable to create directory: {0}", parentDir.getAbsolutePath());
+            return;
+        }
+        try (BufferedWriter out = new BufferedWriter(new FileWriter(file))) {
+            out.write(jsonBuilder.toString());
         } catch (IOException e) {
             logger.log(Level.SEVERE, "JSON Serialization Engine: Unable to write to local data file storage", e);
         }

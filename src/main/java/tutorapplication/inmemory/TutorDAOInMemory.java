@@ -24,6 +24,17 @@ public class TutorDAOInMemory implements TutorDAO {
     }
 
     @Override
+    public Tutor findTutorByEmail(String email) {
+        for (int i = 0; i < tutorsTable.size(); i++) {
+            Tutor t = tutorsTable.get(i);
+            if (t.getEmail().equalsIgnoreCase(email)) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    @Override
     public void saveTutor(Tutor tutor) throws EmailAlreadyInUseException {
         if (tutor == null) {
             return;
@@ -31,13 +42,12 @@ public class TutorDAOInMemory implements TutorDAO {
 
         for (int i = 0; i < tutorsTable.size(); i++) {
             Tutor t = tutorsTable.get(i);
-
             if (t.getEmail().equalsIgnoreCase(tutor.getEmail())) {
                 throw new EmailAlreadyInUseException(tutor.getEmail());
             }
         }
 
-        Tutor tutorToSave = new Tutor(tutor.getEmail(), PasswordHasher.hashPassword(tutor.getPassword()), tutor.getName(), tutor.getSurname(), tutor.getRole());
+        Tutor tutorToSave = new Tutor(tutor.getEmail(), PasswordHasher.hashPassword(tutor.getPassword()), tutor.getName(), tutor.getSurname());
         tutorsTable.add(tutorToSave);
     }
 

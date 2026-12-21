@@ -11,43 +11,38 @@ import java.util.logging.Logger;
 
 public class Connect {
     private static final Logger logger = Logger.getLogger(Connect.class.getName());
+    private static final String PATH = "src/main/resources/resources/connection.properties";
 
     private String jdbc;
     private String user;
     private String password;
 
-    private static Connect instance = null;
-    private Connection conn;
-    private static final String PATH = "src/main/resources/resources/connection.properties";
-
-    private Connect() {}
-
-    public static synchronized Connect getInstance() {
-        if (instance == null) {
-            instance = new Connect();
-        }
-        return instance;
+    private Connect() {
+        getInfo();
+        loadDriver();
     }
 
-    public synchronized Connection getDBConnection() {
+    private static class LazyContainer {
+        private static final Connect INSTANCE = new Connect();
+    }
+
+    public static Connect getInstance() {
+        return LazyContainer.INSTANCE;
+    }
+
+    public Connection getDBConnection() {
         try {
-            if (this.conn == null || this.conn.isClosed()) {
-                getInfo();
-                loadDriver();
-                this.conn = DriverManager.getConnection(jdbc, user, password);
-            }
+            return DriverManager.getConnection(jdbc, user, password);
+        } catch (SQLException e) {
+            logger.log(Level.SEVERE, "Error in Connect.java retrieving connection", e);
+            return null;
         }
-        catch (SQLException e) {
-            logger.log(Level.SEVERE,"Error in Connect.java retrieving connection: %s", e);
-        }
-        return this.conn;
     }
 
     private void loadDriver() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-        }
-        catch (ClassNotFoundException e) {
+        } catch (ClassNotFoundException e) {
             logger.log(Level.SEVERE, "MySQL JDBC Driver not found in classpath", e);
         }
     }
@@ -60,9 +55,8 @@ public class Connect {
             this.jdbc = prop.getProperty("JDBC_URL");
             this.user = prop.getProperty("USER");
             this.password = prop.getProperty("db.pkn_val");
-
         } catch (IOException e) {
-            logger.log(Level.SEVERE,"Failed to load connection configuration file: ", e);
+            logger.log(Level.SEVERE, "Failed to load connection configuration file", e);
         }
     }
 }

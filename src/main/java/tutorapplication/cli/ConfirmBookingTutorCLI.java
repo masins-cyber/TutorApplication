@@ -1,11 +1,10 @@
 package tutorapplication.cli;
 
 import tutorapplication.bean.BookingBean;
-import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
-import tutorapplication.pattern.AbstractState;
-import tutorapplication.pattern.StateMachineImpl;
 import tutorapplication.others.Print;
+import tutorapplication.patternstate.AbstractState;
+import tutorapplication.patternstate.StateMachineImpl;
 
 import java.util.List;
 import java.util.Scanner;
@@ -32,7 +31,7 @@ public class ConfirmBookingTutorCLI extends AbstractState {
         printPendingBookingsSummary(pendingBookings);
 
         Scanner scanner = new Scanner(System.in);
-        Print.print("Enter the Reference ID of the booking you want to process (or '0' to go back): ");
+        Print.print("Enter the number of the booking you want to process (1-" + pendingBookings.size() + ", or '0' to go back): ");
         String input = scanner.nextLine().trim();
 
         if ("0".equals(input)) {
@@ -51,46 +50,35 @@ public class ConfirmBookingTutorCLI extends AbstractState {
     }
 
     private void printPendingBookingsSummary(List<BookingBean> pendingBookings) {
-        for (BookingBean b : pendingBookings) {
-            LessonBean l = bookingController.getLessonDetails(b.getId());
+        for (int i = 0; i < pendingBookings.size(); i++) {
+            BookingBean b = pendingBookings.get(i);
             Print.println("-------------------------------------------------");
-            Print.println("Booking Reference ID: #" + b.getBookingId());
-            Print.println("Student Email: " + b.getStudentEmail());
-            if (l != null) {
-                Print.println("Subject: " + l.getSubject() + " | Day: " + l.getDay() + " | Time: " + l.getTimeSlot());
-            }
+            Print.println("[" + (i + 1) + "] Student Email: " + b.getStudentEmail());
+            Print.println("    Subject: " + b.getSubject() + " | Day: " + b.getDate() + " | Time: " + b.getTime());
             Print.println("-------------------------------------------------");
         }
     }
 
     private void processTutorInput(String input, List<BookingBean> pendingBookings, Scanner scanner) {
-        int targetBookingId;
+        int choice;
         try {
-            targetBookingId = Integer.parseInt(input);
+            choice = Integer.parseInt(input);
         } catch (NumberFormatException _) {
-            Print.println("[ERROR] Invalid ID format.");
+            Print.println("[ERROR] Invalid number format.");
             return;
         }
 
-        BookingBean selectedBooking = findBookingById(pendingBookings, targetBookingId);
-        if (selectedBooking == null) {
-            Print.println("[ERROR] Reference ID not found.");
+        if (choice < 1 || choice > pendingBookings.size()) {
+            Print.println("[ERROR] Selection out of range.");
             return;
         }
+
+        BookingBean selectedBooking = pendingBookings.get(choice - 1);
 
         Print.print("Type 'accept' to approve or 'reject' to deny this booking: ");
         String decision = scanner.nextLine().trim().toLowerCase();
 
         executeDecision(selectedBooking, decision);
-    }
-
-    private BookingBean findBookingById(List<BookingBean> pendingBookings, int targetBookingId) {
-        for (BookingBean b : pendingBookings) {
-            if (b.getBookingId() == targetBookingId) {
-                return b;
-            }
-        }
-        return null;
     }
 
     private void executeDecision(BookingBean selectedBooking, String decision) {
@@ -99,17 +87,11 @@ public class ConfirmBookingTutorCLI extends AbstractState {
             return;
         }
 
-        boolean success = bookingController.processTutorDecision(selectedBooking.getBookingId(), selectedBooking.getId(), decision);
+        boolean success = bookingController.processTutorDecision(selectedBooking, decision);
 
         if (success) {
             Print.println("\n=================================================");
-            String finalState;
-            if ("accept".equals(decision)) {
-                finalState = "accepted";
-            } else {
-                finalState = "rejected";
-            }
-
+            String finalState = "accept".equals(decision) ? "accepted" : "rejected";
             Print.println("[SUCCESS] Decision recorded! Status changed to: '" + finalState + "'");
             if ("reject".equals(decision)) {
                 Print.println("[INFO] The lesson is available again for other students.");

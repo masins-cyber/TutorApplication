@@ -4,43 +4,48 @@ import tutorapplication.dao.LessonDAO;
 import tutorapplication.exception.LessonAlreadyInsertedException;
 import tutorapplication.exception.LessonsNotFoundException;
 import tutorapplication.model.Lesson;
+import tutorapplication.others.TimeSlotUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Objects;
 
 public class LessonDAOInMemory implements LessonDAO {
 
     private static final List<Lesson> lessonsTable = new ArrayList<>();
-    private static final AtomicInteger idCounter = new AtomicInteger(1);
+
+    private boolean isSameLesson(Lesson l1, Lesson l2) {
+        if (l1 == null || l2 == null) {
+            return false;
+        }
+        return l1.getTutor().getEmail().equalsIgnoreCase(l2.getTutor().getEmail()) && l1.getDate().equalsIgnoreCase(l2.getDate()) && l1.getTime().equalsIgnoreCase(l2.getTime());
+    }
 
     @Override
     public void saveLesson(Lesson lesson) throws LessonAlreadyInsertedException {
         if (lesson == null) {
             return;
         }
-        for (int i = 0; i < lessonsTable.size(); i++) {
-            Lesson current = lessonsTable.get(i);
-            if (current.isAvailable() && current.getTutorEmail().equalsIgnoreCase(lesson.getTutorEmail()) && current.getDate().equalsIgnoreCase(lesson.getDate()) && current.getTime().equalsIgnoreCase(lesson.getTime())) {
-                throw new LessonAlreadyInsertedException(lesson.getTutorEmail());
+
+        for (Lesson current : lessonsTable) {
+            if (current.isAvailable() && current.getTutor().getEmail().equalsIgnoreCase(lesson.getTutor().getEmail()) && current.getDate().equalsIgnoreCase(lesson.getDate()) && TimeSlotUtils.isOverlapping(current.getTime(), lesson.getTime())) {
+                throw new LessonAlreadyInsertedException(lesson.getTutor().getEmail());
             }
         }
-        Lesson lessonToSave = new Lesson(idCounter.getAndIncrement(), lesson.getSubject(), lesson.getDate(), lesson.getTime(), lesson.getPrice(), lesson.getTutorEmail(), true);
+        Lesson lessonToSave = new Lesson(lesson.getSubject(), lesson.getDate(), lesson.getTime(), lesson.getPrice(), lesson.getTutor(), true);
         lessonsTable.add(lessonToSave);
     }
 
     @Override
     public List<Lesson> findLessonsByFilters(String subject, String date, String timeSlot, Double maxPrice) throws LessonsNotFoundException {
-
-        if (subject.trim().isEmpty()) {
+        if (subject == null || subject.trim().isEmpty()) {
             throw new LessonsNotFoundException();
         }
 
         List<Lesson> lessons = new ArrayList<>();
+        double finalPrice = Objects.requireNonNullElse(maxPrice, 999.99);
 
-        double finalPrice = java.util.Objects.requireNonNullElse(maxPrice, 999.99);
-        for (int i = 0; i < lessonsTable.size(); i++) {
-            Lesson l = lessonsTable.get(i);
+        for (Lesson l : lessonsTable) {
             if (l.isAvailable() && (subject.isEmpty() || l.getSubject().equalsIgnoreCase(subject)) && (date == null || date.isEmpty() || l.getDate().equalsIgnoreCase(date)) && (timeSlot == null || timeSlot.isEmpty() || l.getTime().equalsIgnoreCase(timeSlot)) && (l.getPrice() <= finalPrice)) {
                 lessons.add(l);
             }
@@ -53,10 +58,11 @@ public class LessonDAOInMemory implements LessonDAO {
     }
 
     @Override
-    public Lesson findLessonById(int lessonId) {
-        for (int i = 0; i < lessonsTable.size(); i++) {
-            Lesson l = lessonsTable.get(i);
-            if (l.getId() == lessonId) {
+    public Lesson findLesson(String tutorEmail, String date, String timeSlot) {
+        for (Lesson l : lessonsTable) {
+            if (l.getTutor().getEmail().equalsIgnoreCase(tutorEmail)
+                    && l.getDate().equalsIgnoreCase(date)
+                    && l.getTime().equalsIgnoreCase(timeSlot)) {
                 return l;
             }
         }
@@ -65,15 +71,25 @@ public class LessonDAOInMemory implements LessonDAO {
 
     @Override
     public void updateLessonStatus(Lesson lesson, boolean available) {
-        if (lesson == null) return;
-        for (int i = 0; i < lessonsTable.size(); i++) {
-            Lesson l = lessonsTable.get(i);
-            if (l.getTutorEmail().equalsIgnoreCase(lesson.getTutorEmail()) && l.getDate().equalsIgnoreCase(lesson.getDate()) && l.getTime().equalsIgnoreCase(lesson.getTime())) {
-                l.setAvailable(available);
+        if (lesson == null) {
+            return;
+        }
+
+        for (Lesson l : lessonsTable) {
+            if (isSameLesson(l, lesson)) {
+                if (available) {
+                    l.release();
+                } else {
+                    l.book();
+                }
                 break;
             }
         }
-        lesson.setAvailable(available);
+
+        if (available) {
+            lesson.release();
+        } else {
+            lesson.book();
+        }
     }
 }
-

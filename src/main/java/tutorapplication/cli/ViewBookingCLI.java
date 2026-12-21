@@ -3,8 +3,8 @@ package tutorapplication.cli;
 import tutorapplication.bean.BookingBean;
 import tutorapplication.controller.BookingController;
 import tutorapplication.others.Print;
-import tutorapplication.pattern.AbstractState;
-import tutorapplication.pattern.StateMachineImpl;
+import tutorapplication.patternstate.AbstractState;
+import tutorapplication.patternstate.StateMachineImpl;
 
 import java.util.List;
 import java.util.Scanner;
@@ -30,18 +30,14 @@ public class ViewBookingCLI extends AbstractState {
         Print.println("\nHere is the complete list of your requests:");
         for (int i = 0; i < myBookings.size(); i++) {
             BookingBean b = myBookings.get(i);
-
-
             Print.println("----------------------------------------");
 
             if (b.getStatus().equalsIgnoreCase("accepted")) {
-                Print.println("CONFIRMED BOOKINGS: #" + b.getBookingId());
-            }
-            else if (b.getStatus().equalsIgnoreCase("rejected")) {
-                Print.println("REJECTED BOOKINGS: #" + b.getBookingId());
-            }
-            else {
-                Print.println("RESERVATION MADE (Booked that is waiting for tutor): #" + b.getBookingId());
+                Print.println("[" + (i + 1) + "] CONFIRMED BOOKING");
+            } else if (b.getStatus().equalsIgnoreCase("rejected")) {
+                Print.println("[" + (i + 1) + "] REJECTED BOOKING");
+            } else {
+                Print.println("[" + (i + 1) + "] RESERVATION MADE (Waiting for tutor)");
             }
 
             Print.println(" Subject: " + b.getSubject());

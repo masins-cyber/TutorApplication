@@ -1,4 +1,4 @@
-package tutorapplication.pattern;
+package tutorapplication.patternstate;
 
 import tutorapplication.cli.LoginCLI;
 import tutorapplication.cli.RegistrationCLI;

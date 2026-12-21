@@ -1,5 +1,6 @@
 [
   {"email":"simix@gmail.com","password":"$2a$10$Iwj5CQJzE5TZCFyvK8idB.c913ACZyZOORzJzPV/gixVLuBA19Qgm","name":"Simone","surname":"Piras","role":"TUTOR"},
   {"email":"user@gmail.com","password":"$2a$10$bvXzfADuWMvQ2Y/OQWwOT.POdyZ/iGfAgJ.mBDwIOAxwNquHD5RxK","name":"User","surname":"Us","role":"TUTOR"},
-  {"email":"enri@gmail.com","password":"$2a$10$Y5W2vjeBP6xtXkEJiL6lguzuznbedkog9g8yll8Xv54CCCyQy0/Wi","name":"Enrico","surname":"D'Angelo","role":"TUTOR"}
+  {"email":"enri@gmail.com","password":"$2a$10$Y5W2vjeBP6xtXkEJiL6lguzuznbedkog9g8yll8Xv54CCCyQy0/Wi","name":"Enrico","surname":"D'Angelo","role":"TUTOR"},
+  {"email":"matt1@gmail.com","password":"$2a$10$N0fezO7c5KUxy1Ksp8.pZuinpHHdddWvF6gRY2eXFumEAdL7EubjS","name":"Matt","surname":"Matt","role":"TUTOR"}
 ]

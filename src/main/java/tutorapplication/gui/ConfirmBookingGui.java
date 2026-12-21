@@ -19,13 +19,10 @@ import java.util.logging.Logger;
 
 public class ConfirmBookingGui {
     private static final Logger logger = Logger.getLogger(ConfirmBookingGui.class.getName());
-    private int lessonId;
     private String studentEmail;
     private LessonBean lesson;
     private final BookingController controller = new BookingController();
 
-    @FXML
-    private Label idLabel;
     @FXML
     private Label subjectLabel;
     @FXML
@@ -42,16 +39,19 @@ public class ConfirmBookingGui {
     @FXML
     private Button cancelButton;
 
-    public void setBookingData(int id, String studentEmail) {
-        this.lessonId = id;
+    public void setBookingData(LessonBean selectedLesson, String studentEmail) {
         this.studentEmail = studentEmail;
-        this.lesson = controller.getLessonDetails(id);
+        if (selectedLesson == null) {
+            showAlert(Alert.AlertType.ERROR, "Error", "The requested lesson does not exist or has been removed.");
+            returnToStudentHome();
+            return;
+        }
+        this.lesson = controller.getLessonDetails(selectedLesson.getTutorEmail(), selectedLesson.getDay(), selectedLesson.getTimeSlot());
         if (this.lesson == null) {
             showAlert(Alert.AlertType.ERROR, "Error", "The requested lesson does not exist or has been removed.");
             returnToStudentHome();
             return;
         }
-        idLabel.setText("#" + lesson.getId());
         subjectLabel.setText(lesson.getSubject().toUpperCase());
         dayLabel.setText(lesson.getDay().toUpperCase());
         timeLabel.setText(lesson.getTimeSlot());
@@ -68,21 +68,22 @@ public class ConfirmBookingGui {
         }
 
         BookingBean bookingBean = new BookingBean();
-        bookingBean.setId(this.lessonId);
+        bookingBean.setTutorEmail(this.lesson.getTutorEmail());
+        bookingBean.setDate(this.lesson.getDay());
+        bookingBean.setTime(this.lesson.getTimeSlot());
         bookingBean.setStudentEmail(this.studentEmail);
 
         try {
-            int bookingId = controller.bookLesson(bookingBean);
-            if (bookingId != -1) {
-                logger.log(Level.INFO, "Booking confirmed with ID: {0}", bookingId);
-                showAlert(Alert.AlertType.INFORMATION, "Success", "Great! Lesson booked successfully.\nReceipt ID: #" + bookingId);
+            boolean confirmed = controller.bookLesson(bookingBean);
+            if (confirmed) {
+                logger.log(Level.INFO, "Booking confirmed for lesson: {0} on {1} at {2}",
+                        new Object[]{lesson.getSubject(), lesson.getDay(), lesson.getTimeSlot()});
+                showAlert(Alert.AlertType.INFORMATION, "Success", "Great! Lesson booked successfully.");
                 returnToStudentHome();
-            }
-            else {
+            } else {
                 showAlert(Alert.AlertType.ERROR, "Critical Error", "Error saving the reservation in the database.");
             }
-        }
-        catch (LessonAlreadyBookedException e) {
+        } catch (LessonAlreadyBookedException e) {
             logger.log(Level.WARNING, "Booking failed!", e);
             showAlert(Alert.AlertType.ERROR, "Booking Failed", e.getMessage() + "\nThis slot is no longer available.");
             returnToStudentHome();
@@ -102,8 +103,7 @@ public class ConfirmBookingGui {
             stage.setScene(new Scene(root));
             stage.centerOnScreen();
             stage.show();
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             logger.log(Level.SEVERE, "Error returning to search filters", e);
         }
     }
