@@ -63,9 +63,10 @@ public class BookingController {
     }
 
     public boolean bookLesson(BookingBean bookingBean) throws LessonAlreadyBookedException {
-        Lesson lesson = lessonDAO.findLesson(bookingBean.getTutorEmail(), bookingBean.getDate(), bookingBean.getTime());
+        LessonBean lessonBean = bookingBean.getLesson();
+        Lesson lesson = lessonDAO.findLesson(lessonBean.getTutorEmail(), lessonBean.getDay(), lessonBean.getTimeSlot());
         if (lesson == null || !lesson.book()) {
-            throw new LessonAlreadyBookedException(bookingBean.getTutorEmail());
+            throw new LessonAlreadyBookedException(lessonBean.getTutorEmail());
         }
 
         Student student = studentDAO.findStudentByEmail(bookingBean.getStudentEmail());
@@ -78,12 +79,9 @@ public class BookingController {
             return false;
         }
 
-        boolean saved = bookingDAO.saveBooking(booking);
-        if (saved) {
-            lessonDAO.updateLessonStatus(lesson, lesson.isAvailable());
-            return true;
-        }
-        return false;
+        bookingDAO.saveBooking(booking);
+        lessonDAO.updateLessonStatus(lesson, lesson.isAvailable());
+        return true;
     }
 
     public List<BookingBean> getPendingBookings(String tutorEmail) {
@@ -96,7 +94,8 @@ public class BookingController {
     }
 
     public boolean processTutorDecision(BookingBean bookingBean, String decision) {
-        Booking booking = bookingDAO.findBooking(bookingBean.getStudentEmail(), bookingBean.getTutorEmail(), bookingBean.getDate(), bookingBean.getTime());
+        LessonBean lessonBean = bookingBean.getLesson();
+        Booking booking = bookingDAO.findBooking(bookingBean.getStudentEmail(), lessonBean.getTutorEmail(), lessonBean.getDay(), lessonBean.getTimeSlot());
         if (booking == null || booking.getLesson() == null) {
             return false;
         }
@@ -108,16 +107,15 @@ public class BookingController {
 
         if (decision.equalsIgnoreCase("accept")) {
             if (tutor.evaluateBooking(booking, true)) {
-                return bookingDAO.updateBookingStatus(booking, booking.getStatus().name().toLowerCase());
+                bookingDAO.updateBookingStatus(booking, booking.getStatus().name().toLowerCase());
+                return true;
             }
             return false;
         } else if (decision.equalsIgnoreCase("reject")) {
             if (tutor.evaluateBooking(booking, false)) {
-                boolean bookingUpdated = bookingDAO.updateBookingStatus(booking, booking.getStatus().name().toLowerCase());
-                if (bookingUpdated) {
-                    lessonDAO.updateLessonStatus(booking.getLesson(), booking.getLesson().isAvailable());
-                    return studentDAO.existsByEmail(booking.getStudent().getEmail());
-                }
+                bookingDAO.updateBookingStatus(booking, booking.getStatus().name().toLowerCase());
+                lessonDAO.updateLessonStatus(booking.getLesson(), booking.getLesson().isAvailable());
+                return studentDAO.existsByEmail(booking.getStudent().getEmail());
             }
             return false;
         }
@@ -134,15 +132,16 @@ public class BookingController {
     }
 
     public boolean cancelStudentBooking(BookingBean bookingBean) {
-        Booking booking = bookingDAO.findBooking(bookingBean.getStudentEmail(), bookingBean.getTutorEmail(), bookingBean.getDate(), bookingBean.getTime());
+        LessonBean lessonBean = bookingBean.getLesson();
+        Booking booking = bookingDAO.findBooking(bookingBean.getStudentEmail(), lessonBean.getTutorEmail(), lessonBean.getDay(), lessonBean.getTimeSlot());
         if (booking == null) {
             return false;
         }
 
         booking.cancel();
-        boolean bookingDeleted = bookingDAO.deleteBooking(booking);
+        bookingDAO.deleteBooking(booking);
 
-        if (bookingDeleted && booking.getLesson() != null) {
+        if (booking.getLesson() != null) {
             lessonDAO.updateLessonStatus(booking.getLesson(), booking.getLesson().isAvailable());
             return true;
         }

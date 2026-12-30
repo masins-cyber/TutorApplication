@@ -3,6 +3,7 @@ package tutorapplication.cli;
 import tutorapplication.bean.BookingBean;
 import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.LessonAlreadyBookedException;
 import tutorapplication.others.Print;
 import tutorapplication.patternstate.AbstractState;
@@ -38,12 +39,11 @@ public class ConfirmBookingCLI extends AbstractState {
 
         if (choice.equals("yes") || choice.equals("y")) {
             BookingBean bookingBean = new BookingBean();
-            bookingBean.setTutorEmail(this.lesson.getTutorEmail());
-            bookingBean.setDate(this.lesson.getDay());
-            bookingBean.setTime(this.lesson.getTimeSlot());
+            bookingBean.setLesson(this.lesson);
             bookingBean.setStudentEmail(context.getSessionUser().getEmail());
 
             try {
+                bookingBean.validate();
                 boolean confirmed = controller.bookLesson(bookingBean);
 
                 if (confirmed) {
@@ -58,6 +58,8 @@ public class ConfirmBookingCLI extends AbstractState {
                 } else {
                     Print.println("\n[CRITICAL ERROR] Error saving the reservation in the database.");
                 }
+            } catch (BeanException e) {
+                Print.println("\n[ERROR] " + e.getMessage());
             } catch (LessonAlreadyBookedException e) {
                 if (this.resultsList != null) {
                     this.resultsList.remove(this.lesson);

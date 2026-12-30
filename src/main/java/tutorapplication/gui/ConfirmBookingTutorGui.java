@@ -14,6 +14,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import tutorapplication.bean.BookingBean;
+import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
 
 import java.io.IOException;
@@ -59,17 +60,20 @@ public class ConfirmBookingTutorGui {
         });
 
         colSubject.setCellValueFactory(cellData -> {
-            String subject = cellData.getValue().getSubject();
+            LessonBean lesson = cellData.getValue().getLesson();
+            String subject = (lesson != null) ? lesson.getSubject() : null;
             return new SimpleStringProperty(subject != null ? subject.toUpperCase() : "N/A");
         });
 
         colDay.setCellValueFactory(cellData -> {
-            String day = cellData.getValue().getDate();
+            LessonBean lesson = cellData.getValue().getLesson();
+            String day = (lesson != null) ? lesson.getDay() : null;
             return new SimpleStringProperty(day != null ? day.toUpperCase() : "N/A");
         });
 
         colTime.setCellValueFactory(cellData -> {
-            String time = cellData.getValue().getTime();
+            LessonBean lesson = cellData.getValue().getLesson();
+            String time = (lesson != null) ? lesson.getTimeSlot() : null;
             return new SimpleStringProperty(time != null ? time : "N/A");
         });
 

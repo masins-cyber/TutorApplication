@@ -8,6 +8,7 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.LessonsNotFoundException;
 
 import java.io.IOException;
@@ -40,17 +41,7 @@ public class SearchLessonGui {
     void search() {
         String subject = subjectField.getText().trim();
         String priceText = priceField.getText().trim();
-
-        if (subject.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Missing Filter", "Subject is mandatory to start the search!");
-            return;
-        }
-
-        String day = "";
-        if (dayComboBox.getValue() != null) {
-            day = dayComboBox.getValue().toLowerCase();
-        }
-
+        String day = (dayComboBox.getValue() != null) ? dayComboBox.getValue().toLowerCase() : "";
         String time = timeField.getText().trim();
 
         try {
@@ -61,10 +52,11 @@ public class SearchLessonGui {
 
             if (priceText.isEmpty()) {
                 searchBean.setMaxPrice(999.0);
-            }
-            else {
+            } else {
                 searchBean.setMaxPrice(Double.parseDouble(priceText));
             }
+
+            searchBean.validateForSearch();
 
             BookingController bookingController = new BookingController();
             List<LessonBean> foundLessons = bookingController.searchLessons(searchBean);
@@ -83,10 +75,13 @@ public class SearchLessonGui {
 
         }
         catch (NumberFormatException _) {
-            logger.log(Level.WARNING, "Invalid max price format!" );
+            logger.log(Level.WARNING, "Invalid max price format!");
             showAlert(Alert.AlertType.ERROR, "Invalid Price", "Please enter a valid numeric value for the budget.");
         }
-        catch (LessonsNotFoundException e) { //
+        catch (BeanException e) {
+            showAlert(Alert.AlertType.WARNING, "Invalid Filter", e.getMessage());
+        }
+        catch (LessonsNotFoundException e) {
             logger.log(Level.INFO, "No lessons found with the provided filters.");
             showAlert(Alert.AlertType.INFORMATION, "No Results", e.getMessage());
         }

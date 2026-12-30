@@ -9,6 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 import tutorapplication.bean.BookingBean;
+import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
 
 import java.io.IOException;
@@ -41,17 +42,20 @@ public class CancelBookingGui {
 
         if (this.targetBooking != null) {
             statusLabel.setText("[" + targetBooking.getStatus().toUpperCase() + "]");
-            if (targetBooking.getSubject() != null) {
-                subjectLabel.setText(targetBooking.getSubject().toUpperCase());
-            }
-            if (targetBooking.getTutorEmail() != null) {
-                tutorLabel.setText(targetBooking.getTutorEmail());
-            }
-            if (targetBooking.getDate() != null) {
-                dayLabel.setText(targetBooking.getDate().toUpperCase());
-            }
-            if (targetBooking.getTime() != null) {
-                timeLabel.setText(targetBooking.getTime());
+            LessonBean lesson = targetBooking.getLesson();
+            if (lesson != null) {
+                if (lesson.getSubject() != null) {
+                    subjectLabel.setText(lesson.getSubject().toUpperCase());
+                }
+                if (lesson.getTutorEmail() != null) {
+                    tutorLabel.setText(lesson.getTutorEmail());
+                }
+                if (lesson.getDay() != null) {
+                    dayLabel.setText(lesson.getDay().toUpperCase());
+                }
+                if (lesson.getTimeSlot() != null) {
+                    timeLabel.setText(lesson.getTimeSlot());
+                }
             }
         }
     }
@@ -64,8 +68,10 @@ public class CancelBookingGui {
         boolean success = bookingController.cancelStudentBooking(targetBooking);
 
         if (success) {
-            logger.log(Level.INFO, "Booking for {0} on {1} successfully canceled by student.",
-                    new Object[]{targetBooking.getSubject(), targetBooking.getDate()});
+            LessonBean lesson = targetBooking.getLesson();
+            String subject = (lesson != null) ? lesson.getSubject() : "N/A";
+            String day = (lesson != null) ? lesson.getDay() : "N/A";
+            logger.log(Level.INFO, "Booking for {0} on {1} successfully canceled by student.", new Object[]{subject, day});
             showAlert(Alert.AlertType.INFORMATION, "Success", "Booking canceled successfully!\nThe lesson is available again!");
             returnToViewBookings();
         } else {

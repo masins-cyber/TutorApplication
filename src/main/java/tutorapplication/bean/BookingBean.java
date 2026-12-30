@@ -1,27 +1,30 @@
 package tutorapplication.bean;
 
+import tutorapplication.exception.BeanException;
+
 public class BookingBean {
     private String studentEmail;
     private String status;
-    private String subject;
-    private String tutorEmail;
-    private String date;
-    private String time;
+    private LessonBean lesson;
 
     public BookingBean() {
         // Default constructor for framework initialization
+    }
+
+    public void validate() throws BeanException {
+        if (studentEmail == null || studentEmail.trim().isEmpty()) {
+            throw new BeanException("Student email cannot be empty.");
+        }
+        if (lesson == null) {
+            throw new BeanException("Lesson cannot be null.");
+        }
+        lesson.validate();
     }
 
     public String getStudentEmail() { return studentEmail; }
     public void setStudentEmail(String studentEmail) { this.studentEmail = studentEmail; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
-    public String getSubject() { return subject; }
-    public void setSubject(String subject) { this.subject = subject; }
-    public String getTutorEmail() { return tutorEmail; }
-    public void setTutorEmail(String tutorEmail) { this.tutorEmail = tutorEmail; }
-    public String getDate() { return date; }
-    public void setDate(String date) { this.date = date; }
-    public String getTime() { return time; }
-    public void setTime(String time) { this.time = time; }
+    public LessonBean getLesson() { return lesson; }
+    public void setLesson(LessonBean lesson) { this.lesson = lesson; }
 }

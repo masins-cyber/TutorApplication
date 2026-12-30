@@ -11,6 +11,7 @@ import javafx.stage.Stage;
 import tutorapplication.bean.BookingBean;
 import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.LessonAlreadyBookedException;
 
 import java.io.IOException;
@@ -68,21 +69,21 @@ public class ConfirmBookingGui {
         }
 
         BookingBean bookingBean = new BookingBean();
-        bookingBean.setTutorEmail(this.lesson.getTutorEmail());
-        bookingBean.setDate(this.lesson.getDay());
-        bookingBean.setTime(this.lesson.getTimeSlot());
+        bookingBean.setLesson(this.lesson);
         bookingBean.setStudentEmail(this.studentEmail);
 
         try {
+            bookingBean.validate();
             boolean confirmed = controller.bookLesson(bookingBean);
             if (confirmed) {
-                logger.log(Level.INFO, "Booking confirmed for lesson: {0} on {1} at {2}",
-                        new Object[]{lesson.getSubject(), lesson.getDay(), lesson.getTimeSlot()});
+                logger.log(Level.INFO, "Booking confirmed for lesson: {0} on {1} at {2}", new Object[]{lesson.getSubject(), lesson.getDay(), lesson.getTimeSlot()});
                 showAlert(Alert.AlertType.INFORMATION, "Success", "Great! Lesson booked successfully.");
                 returnToStudentHome();
             } else {
                 showAlert(Alert.AlertType.ERROR, "Critical Error", "Error saving the reservation in the database.");
             }
+        } catch (BeanException e) {
+            showAlert(Alert.AlertType.WARNING, "Invalid Booking", e.getMessage());
         } catch (LessonAlreadyBookedException e) {
             logger.log(Level.WARNING, "Booking failed!", e);
             showAlert(Alert.AlertType.ERROR, "Booking Failed", e.getMessage() + "\nThis slot is no longer available.");

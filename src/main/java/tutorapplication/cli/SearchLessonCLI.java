@@ -2,6 +2,7 @@ package tutorapplication.cli;
 
 import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.LessonsNotFoundException;
 import tutorapplication.others.Print;
 import tutorapplication.patternstate.AbstractState;
@@ -34,12 +35,19 @@ public class SearchLessonCLI extends AbstractState {
             searchBean.setMaxPrice(999.0);
         } else {
             try {
-                double price = Double.parseDouble(priceStr);
-                searchBean.setMaxPrice(price);
+                searchBean.setMaxPrice(Double.parseDouble(priceStr));
             } catch (NumberFormatException _) {
                 Print.println("\n[ERROR] Invalid price format! Budget set to maximum default.");
                 searchBean.setMaxPrice(999.0);
             }
+        }
+
+        try {
+            searchBean.validateForSearch();
+        } catch (BeanException e) {
+            Print.println("\n[ERROR] " + e.getMessage());
+            goBack(context);
+            return;
         }
 
         BookingController controller = new BookingController();
@@ -47,8 +55,7 @@ public class SearchLessonCLI extends AbstractState {
             List<LessonBean> foundLessons = controller.searchLessons(searchBean);
             Print.println("\n[SUCCESS] Results found!");
             goNext(context, new LessonResultsCLI(foundLessons));
-        }
-        catch (LessonsNotFoundException e) {
+        } catch (LessonsNotFoundException e) {
             Print.println("\n=================================================");
             Print.println("[INFO] " + e.getMessage());
             Print.println("[NOTICE] Returning to the student home menu.");

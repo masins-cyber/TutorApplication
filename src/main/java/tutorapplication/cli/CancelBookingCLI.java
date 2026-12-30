@@ -54,8 +54,8 @@ public class CancelBookingCLI extends AbstractState {
             return;
         }
 
-        Print.print("Are you sure you want to cancel your reservation for " + selectedBooking.getSubject()
-                + " on " + selectedBooking.getDate() + " at " + selectedBooking.getTime() + "? (yes/no): ");
+        Print.print("Are you sure you want to cancel your reservation for " + selectedBooking.getLesson().getSubject()
+                + " on " + selectedBooking.getLesson().getDay() + " at " + selectedBooking.getLesson().getTimeSlot() + "? (yes/no): ");
         String confirm = scanner.nextLine().trim().toLowerCase();
 
         if (confirm.equals("yes") || confirm.equals("y")) {

@@ -11,8 +11,8 @@ import javafx.stage.Stage;
 
 import tutorapplication.bean.UserBean;
 import tutorapplication.controller.RegistrationController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.EmailAlreadyInUseException;
-import tutorapplication.exception.InvalidEmailException;
 
 import java.io.IOException;
 import java.util.logging.Level;
@@ -64,23 +64,16 @@ public class RegistrationGui {
 
     @FXML
     void handleRegisterSubmit() {
-        if (nameField.getText().isBlank() || surnameField.getText().isBlank() || emailField.getText().isBlank() || passwordField.getText().isBlank() || roleComboBox.getValue() == null) {
-            showAlert(Alert.AlertType.WARNING, "Missing Fields", "Please fill in all mandatory fields.");
-            return;
-        }
-        if (STUDENT_ROLE.equals(roleComboBox.getValue()) && studentIdField.getText().isBlank()) {
-            showAlert(Alert.AlertType.WARNING, "Missing Student ID", "Please insert your Student ID.");
-            return;
-        }
-
         try {
             UserBean userBean = new UserBean();
             userBean.setName(nameField.getText().trim());
             userBean.setSurname(surnameField.getText().trim());
             userBean.setEmail(emailField.getText().trim());
             userBean.setPassword(passwordField.getText());
-            userBean.setRole(roleComboBox.getValue().toUpperCase());
+            userBean.setRole(roleComboBox.getValue() != null ? roleComboBox.getValue().toUpperCase() : "");
             userBean.setStudentId(studentIdField.getText().trim());
+
+            userBean.validate();
 
             RegistrationController coreController = new RegistrationController();
 
@@ -94,9 +87,8 @@ public class RegistrationGui {
                 showAlert(Alert.AlertType.ERROR, "Database Error", "The system encountered an error saving the user. Please try again.");
             }
 
-        } catch (InvalidEmailException e) {
-            logger.log(Level.WARNING, "Invalid email", e);
-            showAlert(Alert.AlertType.ERROR, "Invalid email", e.getMessage());
+        } catch (BeanException e) {
+            showAlert(Alert.AlertType.WARNING, "Invalid Input", e.getMessage());
 
         } catch (EmailAlreadyInUseException e) {
             logger.log(Level.WARNING, "Email in use", e);

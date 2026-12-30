@@ -9,6 +9,7 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.LessonAlreadyInsertedException;
 
 import java.io.IOException;
@@ -41,29 +42,26 @@ public class InsertLessonGui {
 
     @FXML
     void insertLesson() {
-        if (subjectField.getText().isBlank() || dayComboBox.getValue() == null || timeField.getText().isBlank() || priceField.getText().isBlank()) {
-            showAlert(Alert.AlertType.WARNING, "Missing Data", "Please fill in all details for the lesson.");
-            return;
-        }
-
         String subject = subjectField.getText().trim();
-        String day = dayComboBox.getValue().toUpperCase();
+        String day = (dayComboBox.getValue() != null) ? dayComboBox.getValue().toUpperCase() : "";
         String time = timeField.getText().trim();
         String priceText = priceField.getText().trim();
 
-        try {
-            double price = Double.parseDouble(priceText);
+        LessonBean lessonBean = new LessonBean();
+        lessonBean.setSubject(subject);
+        lessonBean.setDay(day);
+        lessonBean.setTimeSlot(time);
 
-            LessonBean lessonBean = new LessonBean();
-            lessonBean.setSubject(subject);
-            lessonBean.setDay(day);
-            lessonBean.setTimeSlot(time);
-            lessonBean.setMaxPrice(price);
+        try {
+            if (!priceText.isEmpty()) {
+                lessonBean.setMaxPrice(Double.parseDouble(priceText));
+            }
+            lessonBean.validate();
 
             BookingController bookingController = new BookingController();
             bookingController.addLesson(lessonBean, this.tutorEmail);
 
-            logger.log(Level.INFO, "New lesson successfully added into BookingController by: {0}", this.tutorEmail);
+            logger.log(Level.INFO, "New lesson successfully added by: {0}", this.tutorEmail);
             showAlert(Alert.AlertType.INFORMATION, "Success", "You've inserted the lesson successfully!");
             subjectField.clear();
             dayComboBox.setValue(null);
@@ -71,13 +69,16 @@ public class InsertLessonGui {
             priceField.clear();
             goBackHome();
         }
-        catch (LessonAlreadyInsertedException e) {
-            logger.log(Level.WARNING, "Duplicate lesson entry blocked: {0}", e.getMessage());
-            showAlert(Alert.AlertType.ERROR, "Duplicate Lesson", e.getMessage());
-        }
         catch (NumberFormatException _) {
             logger.log(Level.WARNING, "Format error for the price entered: {0}", priceText);
             showAlert(Alert.AlertType.ERROR, "Invalid Price", "Please enter a valid numeric value for the price.");
+        }
+        catch (BeanException e) {
+            showAlert(Alert.AlertType.WARNING, "Invalid Data", e.getMessage());
+        }
+        catch (LessonAlreadyInsertedException e) {
+            logger.log(Level.WARNING, "Duplicate lesson entry blocked: {0}", e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Duplicate Lesson", e.getMessage());
         }
     }
 
@@ -117,4 +118,3 @@ public class InsertLessonGui {
         alert.showAndWait();
     }
 }
-

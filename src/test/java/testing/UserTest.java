@@ -105,16 +105,14 @@ class UserTest {
                 assertFalse(lessonsFound.isEmpty(), "The lesson must be findable through filters.");
 
                 LessonBean found = lessonsFound.getFirst();
-                bookingBean.setTutorEmail(found.getTutorEmail());
-                bookingBean.setDate(found.getDay());
-                bookingBean.setTime(found.getTimeSlot());
-                bookingBean.setSubject(found.getSubject());
+                bookingBean.setLesson(found);
             } catch (LessonsNotFoundException _) {
                 Print.errorPrint("Lessons not found.");
             }
         }, "Failure to retrieve the inserted lesson natural key mapping.");
 
         assertDoesNotThrow(() -> {
+            bookingBean.validate();
             boolean booked = bookingController.bookLesson(bookingBean);
             assertTrue(booked, "Your first reservation must succeed and return true.");
         }, "The first booking on an available lesson should not raise exceptions.");

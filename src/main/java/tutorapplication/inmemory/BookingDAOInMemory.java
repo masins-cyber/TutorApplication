@@ -33,12 +33,11 @@ public class BookingDAOInMemory implements BookingDAO {
     }
 
     @Override
-    public boolean saveBooking(Booking booking) {
-        if (booking == null) return false;
+    public void saveBooking(Booking booking) {
+        if (booking == null) return;
 
         Booking bookingToSave = new Booking(booking.getLesson(), booking.getStudent(), booking.getStatus());
         bookingsTable.add(bookingToSave);
-        return true;
     }
 
     @Override
@@ -53,9 +52,9 @@ public class BookingDAOInMemory implements BookingDAO {
     }
 
     @Override
-    public boolean updateBookingStatus(Booking booking, String newStatus) {
+    public void updateBookingStatus(Booking booking, String newStatus) {
         BookingStatus targetStatus = parseStatus(newStatus);
-        if (targetStatus == null) return false;
+        if (targetStatus == null) return;
 
         for (Booking b : bookingsTable) {
             if (isSameBooking(b, booking)) {
@@ -66,10 +65,9 @@ public class BookingDAOInMemory implements BookingDAO {
                 } else if (targetStatus == BookingStatus.CANCELLED) {
                     b.cancel();
                 }
-                return true;
+                return;
             }
         }
-        return false;
     }
 
     @Override
@@ -84,8 +82,8 @@ public class BookingDAOInMemory implements BookingDAO {
     }
 
     @Override
-    public boolean deleteBooking(Booking booking) {
-        return bookingsTable.removeIf(b -> isSameBooking(b, booking));
+    public void deleteBooking(Booking booking) {
+        bookingsTable.removeIf(b -> isSameBooking(b, booking));
     }
 
     @Override

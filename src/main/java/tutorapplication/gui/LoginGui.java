@@ -9,6 +9,7 @@ import javafx.stage.Stage;
 import tutorapplication.bean.LoginBean;
 import tutorapplication.bean.UserBean;
 import tutorapplication.controller.LoginController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.WrongCredentialsException;
 
 import java.io.IOException;
@@ -35,20 +36,14 @@ public class LoginGui {
 
     @FXML
     void login() {
-        String email = emailField.getText().trim();
-        String password = passwordField.getText().trim();
-
-        if (email.isEmpty() || password.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Incomplete fields", "Please fill in all fields!");
-            return;
-        }
-
         LoginBean loginBean = new LoginBean();
-        loginBean.setEmail(email);
-        loginBean.setPassword(password);
+        loginBean.setEmail(emailField.getText().trim());
+        loginBean.setPassword(passwordField.getText().trim());
         loginBean.setTutor(tutorCheckBox.isSelected());
 
         try {
+            loginBean.validate();
+
             UserBean loggedUser = loginController.login(loginBean);
             if (loggedUser != null) {
                 showAlert(Alert.AlertType.INFORMATION, "Access done!", "Welcome " + loggedUser.getName() + "!");
@@ -59,7 +54,9 @@ public class LoginGui {
                     studentPage(loggedUser);
                 }
             }
-
+        }
+        catch (BeanException e) {
+            showAlert(Alert.AlertType.WARNING, "Incomplete fields", e.getMessage());
         }
         catch (WrongCredentialsException e) {
             showAlert(Alert.AlertType.ERROR, "Wrong credentials", e.getMessage());

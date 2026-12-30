@@ -13,6 +13,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import tutorapplication.bean.BookingBean;
+import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
 
 import java.io.IOException;
@@ -55,19 +56,23 @@ public class ViewBookingGui {
     public void initialize() {
         colStatus.setCellValueFactory(cellData -> new SimpleStringProperty(formatStatus(cellData.getValue().getStatus())));
         colSubject.setCellValueFactory(cellData -> {
-            String subject = cellData.getValue().getSubject();
+            LessonBean lesson = cellData.getValue().getLesson();
+            String subject = (lesson != null) ? lesson.getSubject() : null;
             return new SimpleStringProperty(subject != null ? subject.toUpperCase() : "N/A");
         });
         colTutor.setCellValueFactory(cellData -> {
-            String tutor = cellData.getValue().getTutorEmail();
+            LessonBean lesson = cellData.getValue().getLesson();
+            String tutor = (lesson != null) ? lesson.getTutorEmail() : null;
             return new SimpleStringProperty(tutor != null ? tutor : "N/A");
         });
         colDay.setCellValueFactory(cellData -> {
-            String day = cellData.getValue().getDate();
+            LessonBean lesson = cellData.getValue().getLesson();
+            String day = (lesson != null) ? lesson.getDay() : null;
             return new SimpleStringProperty(day != null ? day.toUpperCase() : "N/A");
         });
         colTime.setCellValueFactory(cellData -> {
-            String time = cellData.getValue().getTime();
+            LessonBean lesson = cellData.getValue().getLesson();
+            String time = (lesson != null) ? lesson.getTimeSlot() : null;
             return new SimpleStringProperty(time != null ? time : "N/A");
         });
 
@@ -161,4 +166,3 @@ public class ViewBookingGui {
         alert.showAndWait();
     }
 }
-

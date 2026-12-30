@@ -40,9 +40,9 @@ public class ViewBookingCLI extends AbstractState {
                 Print.println("[" + (i + 1) + "] RESERVATION MADE (Waiting for tutor)");
             }
 
-            Print.println(" Subject: " + b.getSubject());
-            Print.println(" Tutor: " + b.getTutorEmail());
-            Print.println(" Day: " + b.getDate() + " | Time: " + b.getTime());
+            Print.println(" Subject: " + b.getLesson().getSubject());
+            Print.println(" Tutor: " + b.getLesson().getTutorEmail());
+            Print.println(" Day: " + b.getLesson().getDay() + " | Time: " + b.getLesson().getTimeSlot());
             Print.println(" Actual state: [" + b.getStatus().toUpperCase() + "]");
         }
 

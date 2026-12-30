@@ -54,7 +54,9 @@ public class ConfirmBookingTutorCLI extends AbstractState {
             BookingBean b = pendingBookings.get(i);
             Print.println("-------------------------------------------------");
             Print.println("[" + (i + 1) + "] Student Email: " + b.getStudentEmail());
-            Print.println("    Subject: " + b.getSubject() + " | Day: " + b.getDate() + " | Time: " + b.getTime());
+            Print.println("    Subject: " + b.getLesson().getSubject()
+                    + " | Day: " + b.getLesson().getDay()
+                    + " | Time: " + b.getLesson().getTimeSlot());
             Print.println("-------------------------------------------------");
         }
     }

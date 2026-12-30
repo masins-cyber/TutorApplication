@@ -60,9 +60,7 @@ public class LessonDAOInMemory implements LessonDAO {
     @Override
     public Lesson findLesson(String tutorEmail, String date, String timeSlot) {
         for (Lesson l : lessonsTable) {
-            if (l.getTutor().getEmail().equalsIgnoreCase(tutorEmail)
-                    && l.getDate().equalsIgnoreCase(date)
-                    && l.getTime().equalsIgnoreCase(timeSlot)) {
+            if (l.getTutor().getEmail().equalsIgnoreCase(tutorEmail) && l.getDate().equalsIgnoreCase(date) && l.getTime().equalsIgnoreCase(timeSlot)) {
                 return l;
             }
         }

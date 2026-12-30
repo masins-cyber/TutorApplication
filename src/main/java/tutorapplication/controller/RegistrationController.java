@@ -4,7 +4,6 @@ import tutorapplication.bean.UserBean;
 import tutorapplication.dao.StudentDAO;
 import tutorapplication.dao.TutorDAO;
 import tutorapplication.exception.EmailAlreadyInUseException;
-import tutorapplication.exception.InvalidEmailException;
 import tutorapplication.mapper.UserMapper;
 import tutorapplication.enums.Role;
 import tutorapplication.model.Student;
@@ -21,12 +20,8 @@ public class RegistrationController {
         this.tutorDAO = FactoryDAO.getTutorDAO();
     }
 
-    public boolean register(UserBean userBean) throws EmailAlreadyInUseException, InvalidEmailException {
+    public boolean register(UserBean userBean) throws EmailAlreadyInUseException {
         String email = userBean.getEmail();
-        if (email == null || !email.contains("@") || !email.contains(".")) {
-            throw new InvalidEmailException(email);
-        }
-
         if (studentDAO.existsByEmail(email) || tutorDAO.existsByEmail(email)) {
             throw new EmailAlreadyInUseException(email);
         }

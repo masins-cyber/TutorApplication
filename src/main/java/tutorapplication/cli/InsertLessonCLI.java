@@ -2,6 +2,7 @@ package tutorapplication.cli;
 
 import tutorapplication.bean.LessonBean;
 import tutorapplication.controller.BookingController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.LessonAlreadyInsertedException;
 import tutorapplication.others.Print;
 import tutorapplication.patternstate.AbstractState;
@@ -19,45 +20,28 @@ public class InsertLessonCLI extends AbstractState {
         LessonBean lessonBean = new LessonBean();
 
         Print.print("Subject: ");
-        String subject = scanner.nextLine().trim();
-        if (subject.isEmpty()) {
-            Print.println("\n[ERROR] Subject is mandatory! Please fill in all fields.");
-            askRetryOrBack(scanner, context);
-            return;
-        }
-        lessonBean.setSubject(subject);
+        lessonBean.setSubject(scanner.nextLine().trim());
 
         Print.print("Day: ");
-        String day = scanner.nextLine().trim().toUpperCase();
-        if (day.isEmpty()) {
-            Print.println("\n[ERROR] Day is mandatory! Please fill in all fields.");
-            askRetryOrBack(scanner, context);
-            return;
-        }
-        lessonBean.setDay(day);
+        lessonBean.setDay(scanner.nextLine().trim().toUpperCase());
 
         Print.print("Time (e.g. 10-12 or 10:00-12:00): ");
-        String time = scanner.nextLine().trim();
-        if (time.isEmpty()) {
-            Print.println("\n[ERROR] Time is mandatory! Please fill in all fields.");
-            askRetryOrBack(scanner, context);
-            return;
-        }
-        lessonBean.setTimeSlot(time);
+        lessonBean.setTimeSlot(scanner.nextLine().trim());
 
         Print.print("Price: ");
         String priceStr = scanner.nextLine().trim();
-        if (priceStr.isEmpty()) {
-            Print.println("\n[ERROR] Price is mandatory! Please fill in all fields.");
-            askRetryOrBack(scanner, context);
-            return;
-        }
 
         try {
-            double price = Double.parseDouble(priceStr);
-            lessonBean.setMaxPrice(price);
+            if (!priceStr.isEmpty()) {
+                lessonBean.setMaxPrice(Double.parseDouble(priceStr));
+            }
+            lessonBean.validate();
         } catch (NumberFormatException _) {
             Print.println("\n[ERROR] Error in the price format.");
+            askRetryOrBack(scanner, context);
+            return;
+        } catch (BeanException e) {
+            Print.println("\n[ERROR] " + e.getMessage());
             askRetryOrBack(scanner, context);
             return;
         }

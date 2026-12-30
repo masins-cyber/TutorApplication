@@ -28,7 +28,7 @@ public class BookingDAOMYSQL implements BookingDAO {
     private static final String COLUMN_STATUS = "status";
 
     @Override
-    public boolean saveBooking(Booking booking) throws LessonAlreadyBookedException {
+    public void saveBooking(Booking booking) throws LessonAlreadyBookedException {
         Lesson lesson = booking.getLesson();
 
         String checkQuery = "SELECT available FROM lessons WHERE tutor_email = ? AND day = ? AND time_slot = ?";
@@ -47,7 +47,7 @@ public class BookingDAOMYSQL implements BookingDAO {
             }
         } catch (SQLException _) {
             logger.log(Level.SEVERE, "Database error during lesson availability pre-check for tutor: {0}", lesson.getTutor().getEmail());
-            return false;
+            return;
         }
 
         String query = "INSERT INTO bookings (lesson_id, student_email, status) " +
@@ -59,11 +59,10 @@ public class BookingDAOMYSQL implements BookingDAO {
             stmt.setString(4, lesson.getDate());
             stmt.setString(5, lesson.getTime());
 
-            return stmt.executeUpdate() > 0;
+            stmt.executeUpdate();
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error while persisting new booking record", e);
         }
-        return false;
     }
 
     @Override
@@ -102,7 +101,7 @@ public class BookingDAOMYSQL implements BookingDAO {
     }
 
     @Override
-    public boolean updateBookingStatus(Booking booking, String newStatus) {
+    public void updateBookingStatus(Booking booking, String newStatus) {
         Lesson lesson = booking.getLesson();
         String query = "UPDATE bookings b JOIN lessons l ON b.lesson_id = l.id " +
                 "SET b.status = ? " +
@@ -115,10 +114,9 @@ public class BookingDAOMYSQL implements BookingDAO {
             stmt.setString(4, lesson.getDate());
             stmt.setString(5, lesson.getTime());
 
-            return stmt.executeUpdate() > 0;
+            stmt.executeUpdate();
         } catch (SQLException _) {
             logger.log(Level.SEVERE, "Database error while updating status for booking");
-            return false;
         }
     }
 
@@ -158,7 +156,7 @@ public class BookingDAOMYSQL implements BookingDAO {
     }
 
     @Override
-    public boolean deleteBooking(Booking booking) {
+    public void deleteBooking(Booking booking) {
         Lesson lesson = booking.getLesson();
         String query = "DELETE b FROM bookings b JOIN lessons l ON b.lesson_id = l.id " +
                 "WHERE b.student_email = ? AND l.tutor_email = ? AND l.day = ? AND l.time_slot = ? " +
@@ -170,10 +168,9 @@ public class BookingDAOMYSQL implements BookingDAO {
             stmt.setString(3, lesson.getDate());
             stmt.setString(4, lesson.getTime());
 
-            return stmt.executeUpdate() > 0;
+            stmt.executeUpdate();
         } catch (SQLException _) {
             logger.log(Level.SEVERE, "Database error while deleting booking record");
-            return false;
         }
     }
 

@@ -4,7 +4,6 @@ import tutorapplication.bean.BookingBean;
 import tutorapplication.model.Booking;
 import tutorapplication.model.Lesson;
 import tutorapplication.model.Student;
-import tutorapplication.model.Tutor;
 
 public final class BookingMapper {
 
@@ -23,14 +22,7 @@ public final class BookingMapper {
 
         Lesson lesson = booking.getLesson();
         if (lesson != null) {
-            bean.setSubject(lesson.getSubject());
-            bean.setDate(lesson.getDate());
-            bean.setTime(lesson.getTime());
-
-            Tutor tutor = lesson.getTutor();
-            if (tutor != null) {
-                bean.setTutorEmail(tutor.getEmail());
-            }
+            bean.setLesson(LessonMapper.toBean(lesson));
         }
         return bean;
     }

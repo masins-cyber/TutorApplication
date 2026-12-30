@@ -3,6 +3,7 @@ package tutorapplication.cli;
 import tutorapplication.bean.LoginBean;
 import tutorapplication.bean.UserBean;
 import tutorapplication.controller.LoginController;
+import tutorapplication.exception.BeanException;
 import tutorapplication.exception.WrongCredentialsException;
 import tutorapplication.others.Print;
 import tutorapplication.patternstate.AbstractState;
@@ -17,25 +18,31 @@ public class LoginCLI extends AbstractState {
         display();
 
         Scanner scanner = new Scanner(System.in);
-        Print.print("Email: ");
-        String email = scanner.nextLine().trim();
-        Print.print("Password: ");
-        String password = scanner.nextLine().trim();
-        Print.print("Are you a Tutor? (yes/no): ");
-        String choice = scanner.nextLine().trim();
+        LoginBean loginBean = new LoginBean();
 
-        if (email.isEmpty() || password.isEmpty() || choice.isEmpty()) {
-            Print.println("\n[ERROR] All fields are mandatory to login! Returning to main menu.");
+        Print.print("Email: ");
+        loginBean.setEmail(scanner.nextLine().trim());
+
+        Print.print("Password: ");
+        loginBean.setPassword(scanner.nextLine().trim());
+
+        Print.print("Are you a Tutor? (yes/no): ");
+        String choice = scanner.nextLine().trim().toLowerCase();
+
+        if (!"yes".equals(choice) && !"no".equals(choice)) {
+            Print.println("\n[ERROR] Invalid choice for Tutor! Please enter 'yes' or 'no'. Returning to main menu.");
             goBack(context);
             return;
         }
+        loginBean.setTutor("yes".equals(choice));
 
-        boolean isTutor = choice.equalsIgnoreCase("yes");
-
-        LoginBean loginBean = new LoginBean();
-        loginBean.setEmail(email);
-        loginBean.setPassword(password);
-        loginBean.setTutor(isTutor);
+        try {
+            loginBean.validate();
+        } catch (BeanException e) {
+            Print.println("\n[ERROR] " + e.getMessage() + " Returning to main menu.");
+            goBack(context);
+            return;
+        }
 
         LoginController loginController = new LoginController();
         try {
@@ -49,8 +56,7 @@ public class LoginCLI extends AbstractState {
             } else {
                 goNext(context, new StudentHomeCLI());
             }
-        }
-        catch (WrongCredentialsException e) {
+        } catch (WrongCredentialsException e) {
             Print.println("\n" + e.getMessage());
             goBack(context);
         }

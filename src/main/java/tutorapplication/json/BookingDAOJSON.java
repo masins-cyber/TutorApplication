@@ -152,13 +152,12 @@ public class BookingDAOJSON implements BookingDAO {
     }
 
     @Override
-    public boolean saveBooking(Booking booking) {
-        if (booking == null) return false;
+    public void saveBooking(Booking booking) {
+        if (booking == null) return;
 
         List<Booking> db = loadBookingsFromFile();
         db.add(new Booking(booking.getLesson(), booking.getStudent(), booking.getStatus()));
         saveBookingsToFile(db);
-        return true;
     }
 
     @Override
@@ -173,10 +172,10 @@ public class BookingDAOJSON implements BookingDAO {
     }
 
     @Override
-    public boolean updateBookingStatus(Booking booking, String newStatus) {
+    public void updateBookingStatus(Booking booking, String newStatus) {
         BookingStatus targetStatus = parseStatus(newStatus);
         if (targetStatus == null)
-            return false;
+            return;
 
         List<Booking> db = loadBookingsFromFile();
         for (Booking b : db) {
@@ -189,10 +188,9 @@ public class BookingDAOJSON implements BookingDAO {
                     b.cancel();
                 }
                 saveBookingsToFile(db);
-                return true;
+                return;
             }
         }
-        return false;
     }
 
     @Override
@@ -207,16 +205,15 @@ public class BookingDAOJSON implements BookingDAO {
     }
 
     @Override
-    public boolean deleteBooking(Booking booking) {
+    public void deleteBooking(Booking booking) {
         if (booking == null) {
-            return false;
+            return;
         }
         List<Booking> db = loadBookingsFromFile();
         boolean removed = db.removeIf(b -> isSameBooking(b, booking) && (b.getStatus() == BookingStatus.BOOKED || b.getStatus() == BookingStatus.ACCEPTED));
         if (removed) {
             saveBookingsToFile(db);
         }
-        return removed;
     }
 
     @Override
